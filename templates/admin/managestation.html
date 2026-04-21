@@ -1,0 +1,245 @@
+{% extends 'admin/adminindex.html' %}
+{% load static %}
+
+{% block body %}
+<style>
+    /* --- THE NEON GRID OVERHAUL --- */
+
+    /* Re-setting text visibility for the main area */
+    h2, h4, .info-value, .fw-bold {
+        color: #FFFFFF !important;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    }
+
+    /* Card Specific Styling: The Glowing Glass Box */
+    .station-card {
+        background: rgba(15, 23, 42, 0.85) !important;
+        backdrop-filter: blur(15px);
+        border-radius: 25px;
+        border: 1px solid var(--glass-border) !important;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        overflow: hidden;
+        height: 100%;
+        position: relative;
+    }
+
+    .station-card:hover {
+        transform: translateY(-12px);
+        box-shadow: 0 0 30px rgba(16, 185, 129, 0.2);
+        border-color: var(--emerald-glow) !important;
+    }
+
+    /* Neon Accent Corner */
+    .station-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0;
+        width: 30px; height: 30px;
+        border-top: 3px solid var(--cyber-yellow);
+        border-left: 3px solid var(--cyber-yellow);
+        border-radius: 25px 0 0 0;
+        opacity: 0.7;
+    }
+
+    .card-badge {
+        background: rgba(16, 185, 129, 0.2);
+        color: var(--emerald-glow);
+        border: 1px solid var(--emerald-glow);
+        font-size: 10px;
+        font-weight: 800;
+        padding: 4px 12px;
+        border-radius: 50px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .station-icon-circle {
+        width: 50px;
+        height: 50px;
+        background: var(--emerald-glow);
+        color: var(--obsidian);
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 15px;
+        box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+    }
+
+    .info-label {
+        font-size: 0.7rem;
+        color: var(--emerald-glow);
+        text-transform: uppercase;
+        font-weight: 800;
+        letter-spacing: 1px;
+        margin-bottom: 2px;
+        opacity: 0.8;
+    }
+
+    .info-value {
+        font-weight: 600;
+        margin-bottom: 12px;
+        font-size: 0.9rem;
+    }
+
+    .action-area {
+        background: rgba(2, 6, 23, 0.5);
+        border-top: 1px solid var(--glass-border);
+        padding: 15px;
+    }
+
+    /* Buttons */
+    .btn-neon-outline {
+        border: 1px solid var(--glass-border);
+        color: #fff;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        transition: 0.3s;
+    }
+
+    .btn-neon-outline:hover {
+        background: var(--emerald-glow);
+        color: var(--obsidian);
+        border-color: var(--emerald-glow);
+    }
+
+    .btn-edit-volt {
+        background: rgba(250, 204, 21, 0.1);
+        color: var(--cyber-yellow) !important;
+        border: 1px solid var(--cyber-yellow);
+    }
+
+    .btn-edit-volt:hover {
+        background: var(--cyber-yellow);
+        color: #000 !important;
+    }
+
+    .btn-delete-volt {
+        background: rgba(239, 68, 68, 0.1);
+        color: #ef4444 !important;
+        border: 1px solid #ef4444;
+    }
+
+    .btn-delete-volt:hover {
+        background: #ef4444;
+        color: #fff !important;
+    }
+
+    /* Floating Add Button */
+    .btn-add-float {
+        position: fixed;
+        bottom: 40px;
+        right: 40px;
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        background: var(--emerald-glow);
+        color: var(--obsidian);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 25px rgba(16, 185, 129, 0.4);
+        z-index: 1000;
+        transition: all 0.3s;
+    }
+
+    .btn-add-float:hover {
+        transform: scale(1.1) rotate(90deg);
+        background: var(--cyber-yellow);
+        color: #000;
+    }
+
+    .empty-state-img {
+        max-width: 300px;
+        filter: drop-shadow(0 0 20px rgba(16, 185, 129, 0.3));
+        animation: float 4s ease-in-out infinite;
+    }
+
+    .text-muted { color: #cbd5e1 !important; }
+</style>
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h2 class="fw-800 mb-1">STATION_GRID</h2>
+            <p class="text-muted small fw-bold text-uppercase">Active Infrastructure Monitoring</p>
+        </div>
+        <a href="/myapp/admin_add_station/" class="btn btn-logout rounded-pill px-4 py-2" style="background: var(--emerald-glow); color: var(--obsidian); font-weight: 800;">
+            <i class="fas fa-plus me-2"></i>ADD_HUB
+        </a>
+    </div>
+
+    <div class="row g-4">
+        {% for i in data %}
+        <div class="col-md-6 col-xl-4">
+            <div class="station-card d-flex flex-column">
+                <div class="p-4 flex-grow-1">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div class="station-icon-circle">
+                            <i class="fas fa-charging-station fa-lg"></i>
+                        </div>
+                        <span class="card-badge">{{ i.type }}</span>
+                    </div>
+
+                    <h4 class="fw-bold mb-1">{{ i.name }}</h4>
+                    <p class="text-muted small mb-4"><i class="fas fa-map-marker-alt me-1 text-info"></i> {{ i.place }}</p>
+
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="info-label">Contact_Node</div>
+                            <div class="info-value small">{{ i.phone }}</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="info-label">Grid_Status</div>
+                            <div class="info-value small text-success fw-bold" style="color: var(--emerald-glow) !important;">
+                                <i class="fas fa-circle-notch fa-spin me-1"></i> ONLINE
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="info-label">Data_Stream (Email)</div>
+                    <div class="info-value small">{{ i.email }}</div>
+                </div>
+
+                <div class="action-area d-flex justify-content-between align-items-center">
+                    <div>
+                        <a href="http://maps.google.com/?q={{ i.latitude }},{{ i.longitude }}" target="_blank" class="btn btn-sm btn-neon-outline px-3 me-1">
+                            <i class="fas fa-location-arrow me-1"></i> MAP
+                        </a>
+                        {% if i.proof %}
+                        <a href="{{ i.proof.url }}" target="_blank" class="btn btn-sm btn-neon-outline px-3">
+                            <i class="fas fa-file-alt me-1"></i> Proof
+                        </a>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <a href="/myapp/admin_edit_station/{{ i.id }}/" class="btn btn-sm btn-edit-volt me-1 rounded-pill">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <a href="/myapp/delete_station/{{ i.id }}/" onclick="return confirm('Disconnect Hub from Grid?');" class="btn btn-sm btn-delete-volt rounded-pill">
+                            <i class="fas fa-trash-alt"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <div class="mb-4">
+                <i class="fas fa-plug fa-5x text-muted opacity-25"></i>
+            </div>
+            <h3 class="fw-bold text-white">THE GRID IS EMPTY</h3>
+            <p class="text-muted">No infrastructure nodes detected in this sector.<br>Initialize the grid by adding a station.</p>
+            <a href="/myapp/admin_add_station/" class="btn px-5 mt-3 rounded-pill" style="background: var(--cyber-yellow); color: #000; font-weight: 800;">
+                INITIALIZE HUB
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<a href="/myapp/admin_add_station/" class="btn-add-float d-lg-none">
+    <i class="fas fa-plus fa-2x"></i>
+</a>
+
+{% endblock %}

@@ -1,0 +1,268 @@
+{% extends 'admin/adminindex.html' %}
+{% load static %}
+
+{% block body %}
+<style>
+    /* --- SECURE VOLT EDIT INTERFACE --- */
+    .compact-card {
+        background: rgba(15, 23, 42, 0.9);
+        backdrop-filter: blur(20px);
+        border-radius: 30px;
+        border: 1px solid var(--glass-border);
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+        overflow: hidden;
+        margin-top: 20px;
+        position: relative;
+    }
+
+    /* Cyan/Yellow Highlight for Edit Mode */
+    .compact-card::after {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 4px;
+        background: var(--cyber-yellow);
+        box-shadow: 0 0 15px var(--cyber-yellow);
+    }
+
+    .compact-header {
+        background: rgba(2, 6, 23, 0.5);
+        color: #FFFFFF;
+        padding: 25px 35px;
+        border-bottom: 1px solid var(--glass-border);
+    }
+
+    .form-label {
+        color: var(--emerald-glow);
+        font-weight: 800;
+        font-size: 0.75rem;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+    }
+
+    .form-control {
+        background: rgba(2, 6, 23, 0.6) !important;
+        border: 1px solid var(--glass-border);
+        border-radius: 12px;
+        padding: 12px 15px;
+        color: white !important;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        border-color: var(--cyber-yellow);
+        box-shadow: 0 0 15px rgba(250, 204, 21, 0.2);
+        outline: none;
+    }
+
+    /* Voyager Map - Bright & Clear */
+    #map {
+        height: 320px;
+        border-radius: 20px;
+        border: 2px solid var(--emerald-glow);
+        box-shadow: 0 0 20px rgba(16, 185, 129, 0.1);
+    }
+
+    .coord-input {
+        background: rgba(16, 185, 129, 0.15) !important;
+        border: 1px solid var(--emerald-glow) !important;
+        color: var(--emerald-glow) !important;
+        font-weight: 800;
+        text-align: center;
+    }
+
+    .btn-edit-node {
+        background: var(--emerald-glow);
+        color: var(--obsidian);
+        border: none;
+        border-radius: 12px;
+        padding: 12px 40px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        transition: 0.3s;
+    }
+
+    .btn-edit-node:hover {
+        background: var(--cyber-yellow);
+        transform: translateY(-2px);
+        box-shadow: 0 0 20px rgba(250, 204, 21, 0.4);
+    }
+
+    .current-proof-link {
+        color: var(--cyber-yellow);
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.8rem;
+    }
+
+    .current-proof-link:hover {
+        text-decoration: underline;
+    }
+
+    /* Django Message Alert */
+    .alert-neon {
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid var(--emerald-glow);
+        color: white;
+        border-radius: 12px;
+        font-weight: 600;
+    }
+</style>
+
+<div class="container-fluid px-lg-5">
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-neon alert-dismissible fade show mt-3" role="alert">
+                <i class="fas fa-sync-alt fa-spin me-2"></i> {{ message }}
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="compact-card">
+        <div class="compact-header d-flex align-items-center justify-content-between">
+            <h4 class="mb-0 fw-800"><i class="fas fa-edit me-2 text-warning"></i> RECONFIGURE_NODE</h4>
+            <span class="badge" style="background: rgba(250, 204, 21, 0.1); border: 1px solid var(--cyber-yellow); color: var(--cyber-yellow);">ID: #{{ data.id }}</span>
+        </div>
+
+        <div class="p-4">
+            <form action="/myapp/edit_station_post/" method="post" enctype="multipart/form-data" id="editForm">
+                {% csrf_token %}
+                <input type="hidden" name="id" value="{{ data.id }}">
+
+                <div class="row g-4">
+                    <div class="col-xl-6">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label">Station Designation</label>
+                                <input type="text" name="Name" value="{{ data.name }}" class="form-control" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Deployment Sector (Place)</label>
+                                <input type="text" name="Place" value="{{ data.place }}" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Comm_Line (Phone)</label>
+                                <input type="tel" name="Phone_no" id="phone" value="{{ data.phone }}" class="form-control" required>
+                                <div id="phoneError" class="text-danger small mt-1 d-none">Error: 10-digit numeric required</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Data_Link (Email)</label>
+                                <input type="email" name="Email" value="{{ data.email }}" class="form-control" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Update Authorization Proof</label>
+                                <input type="file" name="Proof" class="form-control" accept=".jpg,.jpeg,.png,.pdf">
+                                {% if data.proof %}
+                                    <div class="mt-2">
+                                        <a href="{{ data.proof.url }}" target="_blank" class="current-proof-link">
+                                            <i class="fas fa-file-shield me-1"></i> ACCESS_CURRENT_DOCUMENT
+                                        </a>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-6">
+                        <div class="d-flex justify-content-between mb-2">
+                            <label class="form-label">Geolocation Override</label>
+                            <span class="text-info small fw-800" style="cursor:pointer" onclick="useMyLocation()">
+                                <i class="fas fa-satellite-dish"></i> SYNC_TO_GPS
+                            </span>
+                        </div>
+
+                        <div class="input-group mb-2">
+                            <input type="text" id="searchBox" class="form-control form-control-sm" placeholder="SCAN_NEW_COORDINATES...">
+                            <button type="button" class="btn btn-sm btn-success" onclick="searchLocation()"><i class="fas fa-search"></i></button>
+                        </div>
+
+                        <div id="map"></div>
+
+                        <div class="row mt-2 g-2">
+                            <div class="col-6">
+                                <label class="form-label mb-0 small opacity-50">Latitude</label>
+                                <input type="text" name="Latitude" value="{{ data.latitude }}" id="lat" class="form-control coord-input" readonly>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label mb-0 small opacity-50">Longitude</label>
+                                <input type="text" name="Longitude" value="{{ data.longitude }}" id="lng" class="form-control coord-input" readonly>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-top border-secondary d-flex justify-content-center gap-3">
+                    <button type="submit" class="btn btn-edit-node">PUSH_UPDATES_TO_GRID</button>
+                    <a href="/myapp/admin_managestation/" class="btn btn-outline-light px-4 rounded-pill opacity-75">BACK_TO_GRID</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    let map, marker;
+    function initMap() {
+        const initialLat = parseFloat("{{ data.latitude }}") || 20.5937;
+        const initialLng = parseFloat("{{ data.longitude }}") || 78.9629;
+
+        // Using Voyager: High-contrast, easy to read for editing
+        map = L.map('map').setView([initialLat, initialLng], 14);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png').addTo(map);
+
+        marker = L.marker([initialLat, initialLng], { draggable: true }).addTo(map)
+            .bindPopup("<b style='color:#020617'>CURRENT NODE POS</b>").openPopup();
+
+        marker.on('dragend', (e) => updateCoords(marker.getLatLng()));
+        map.on('click', (e) => {
+            marker.setLatLng(e.latlng);
+            updateCoords(e.latlng);
+        });
+    }
+
+    function updateCoords(ll) {
+        document.getElementById('lat').value = ll.lat.toFixed(6);
+        document.getElementById('lng').value = ll.lng.toFixed(6);
+        marker.setPopupContent(`NEW_LAT: ${ll.lat.toFixed(4)}<br>NEW_LNG: ${ll.lng.toFixed(4)}`).openPopup();
+    }
+
+    function searchLocation() {
+        const q = document.getElementById('searchBox').value;
+        fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${q}`)
+            .then(r => r.json()).then(d => {
+                if(d.length > 0) {
+                    const l = L.latLng(d[0].lat, d[0].lon);
+                    map.setView(l, 15); marker.setLatLng(l); updateCoords(l);
+                }
+            });
+    }
+
+    function useMyLocation() {
+        navigator.geolocation.getCurrentPosition(p => {
+            const l = L.latLng(p.coords.latitude, p.coords.longitude);
+            map.setView(l, 16); marker.setLatLng(l); updateCoords(l);
+        });
+    }
+
+    // JS Validation
+    document.getElementById('editForm').onsubmit = function(e) {
+        const phone = document.getElementById('phone').value;
+        if(!/^\d{10}$/.test(phone)) {
+            document.getElementById('phoneError').classList.remove('d-none');
+            e.preventDefault();
+        } else {
+            document.getElementById('phoneError').classList.add('d-none');
+        }
+    };
+
+    window.onload = initMap;
+</script>
+{% endblock %}

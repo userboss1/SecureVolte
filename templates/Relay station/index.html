@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relay Station | Control Terminal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --emerald: #10b981;
+            --bg-deep: #0a0a0a;
+            --card-bg: #111111;
+            --border: #1f1f1f;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-deep);
+            color: white;
+            margin: 0;
+            padding-top: 100px;
+            /* Technical Dark Grid */
+            background-image:
+                linear-gradient(to right, #161616 1px, transparent 1px),
+                linear-gradient(to bottom, #161616 1px, transparent 1px);
+            background-size: 40px 40px;
+            background-attachment: fixed;
+        }
+
+        /* --- STICKY HUD NAV --- */
+        .navbar-custom {
+            background: rgba(10, 10, 10, 0.85);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--border);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 15px 0;
+        }
+
+        .logo-text {
+            font-family: 'Space Mono', monospace;
+            font-weight: 800;
+            font-size: 1.3rem;
+            color: white;
+            text-decoration: none;
+            letter-spacing: -1px;
+        }
+
+        .logo-text span { color: var(--emerald); }
+
+        .nav-link-custom {
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 8px 15px;
+            transition: 0.3s;
+            text-decoration: none;
+        }
+
+        .nav-link-custom:hover, .nav-link-custom.active {
+            color: var(--emerald);
+        }
+
+        .logout-pill {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--emerald) !important;
+            border: 1px solid var(--emerald);
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            transition: 0.3s;
+        }
+
+        .logout-pill:hover {
+            background: var(--emerald);
+            color: black !important;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+        }
+
+        /* --- TERMINAL HERO --- */
+        .hero-banner {
+            background: linear-gradient(135deg, #111 0%, #050505 100%);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 60px;
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-banner::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 4px; height: 100%;
+            background: var(--emerald);
+        }
+
+        .hero-banner h1 { font-weight: 800; font-size: 3rem; letter-spacing: -1px; }
+        .hero-banner p { color: var(--text-muted); font-size: 1.1rem; }
+
+        .status-tag {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--emerald);
+            padding: 5px 15px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            border: 1px solid var(--emerald);
+        }
+
+        /* --- ACTION GRID --- */
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+            margin-bottom: 60px;
+        }
+
+        .menu-card {
+            background: var(--card-bg);
+            padding: 40px 30px;
+            border-radius: 20px;
+            text-align: center;
+            text-decoration: none;
+            color: inherit;
+            border: 1px solid var(--border);
+            transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .menu-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--emerald);
+            background: #161616;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .icon-circle {
+            width: 64px;
+            height: 64px;
+            background: #1a1a1a;
+            color: var(--emerald);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            font-size: 1.6rem;
+            transition: 0.3s;
+            border: 1px solid var(--border);
+        }
+
+        .menu-card:hover .icon-circle {
+            background: var(--emerald);
+            color: black;
+            transform: rotate(-5deg);
+        }
+
+        .menu-card h5 { font-weight: 800; font-size: 1.15rem; margin-bottom: 8px; }
+        .menu-card p { font-size: 0.85rem; color: var(--text-muted); margin: 0; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar-custom">
+        <div class="container d-flex justify-content-between align-items-center">
+            <a href="/myapp/relay_station_relay_station_home/" class="logo-text">
+                RELAY<span>STATION</span>
+            </a>
+            <div class="d-none d-lg-flex gap-1">
+                <a href="/myapp/relay_station_relay_station_home/" class="nav-link-custom active">Home</a>
+                <a href="/myapp/view_slot_rs/" class="nav-link-custom">Slots</a>
+                <a href="/myapp/relay_station_verify_slot/" class="nav-link-custom">Verify</a>
+                <a href="/myapp/ManageNotifications/" class="nav-link-custom">Alerts</a>
+                <a href="/myapp/relay_station_view_complaint/" class="nav-link-custom">Tickets</a>
+                <a href="/myapp/relay_manage_service/" class="nav-link-custom">Services</a>
+                <a href="/myapp/RelayBills/" class="nav-link-custom">Bills</a>
+            </div>
+            <a href="/myapp/login_get/" class="logout-pill">Logout</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        {% block body %}
+
+        <div class="hero-banner shadow-lg">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <div class="mb-3">
+                        <span class="status-tag">SYSTEM ONLINE</span>
+                    </div>
+                    <h1>Station Terminal</h1>
+                    <p>Core operational interface for relay hub management and monitoring.</p>
+                </div>
+                <div class="col-lg-4 text-end d-none d-lg-block">
+                    <i class="fas fa-satellite-dish fa-5x opacity-25" style="color: var(--emerald);"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-grid">
+            <a href="/myapp/view_slot_rs/" class="menu-card">
+                <div class="icon-circle"><i class="fas fa-bolt"></i></div>
+                <h5>Time Slots</h5>
+                <p>Manage availability & rates</p>
+            </a>
+
+            <a href="/myapp/relay_station_verify_slot/" class="menu-card">
+                <div class="icon-circle"><i class="fas fa-fingerprint"></i></div>
+                <h5>Verify Entry</h5>
+                <p>Authenticate user bookings</p>
+            </a>
+
+            <a href="/myapp/relay_manage_service/" class="menu-card">
+                <div class="icon-circle"><i class="fas fa-screwdriver-wrench"></i></div>
+                <h5>Infrastructure</h5>
+                <p>Hardware & tool maintenance</p>
+            </a>
+
+            <a href="/myapp/RelayBills/" class="menu-card">
+                <div class="icon-circle"><i class="fas fa-receipt"></i></div>
+                <h5>Revenue</h5>
+                <p>Financial logs and billing</p>
+            </a>
+        </div>
+
+        {% endblock %}
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

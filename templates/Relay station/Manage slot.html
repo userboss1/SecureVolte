@@ -1,0 +1,242 @@
+{% extends 'Relay station/index.html' %}
+{% load static %}
+
+{% block body %}
+<style>
+    .slot-wrapper { max-width: 1100px; margin: 40px auto; padding: 0 20px; }
+
+    /* Control Panel Header */
+    .terminal-header h2 {
+        font-family: 'Space Mono', monospace;
+        color: #fff;
+        font-weight: 800;
+        letter-spacing: -1px;
+    }
+
+    /* Slot Cards Redesign */
+    .slot-card {
+        background: #111111;
+        border-radius: 16px;
+        border: 1px solid #1f1f1f;
+        border-left: 4px solid #334155;
+        transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        margin-bottom: 15px;
+        position: relative;
+    }
+
+    .slot-card:hover {
+        transform: translateX(8px);
+        background: #161616;
+    }
+
+    /* High-Visibility Status Accents */
+    .border-available { border-left-color: #10b981 !important; box-shadow: inset 10px 0 20px -10px rgba(16, 185, 129, 0.2); }
+    .border-occupied { border-left-color: #3b82f6 !important; box-shadow: inset 10px 0 20px -10px rgba(59, 130, 246, 0.2); }
+    .border-maintenance { border-left-color: #f59e0b !important; box-shadow: inset 10px 0 20px -10px rgba(245, 158, 11, 0.2); }
+
+    .time-badge {
+        background: #0a0a0a;
+        color: #fff;
+        padding: 12px 18px;
+        border-radius: 10px;
+        font-family: 'Space Mono', monospace;
+        font-weight: 700;
+        border: 1px solid #1f1f1f;
+        display: inline-block;
+    }
+
+    .status-select {
+        background-color: #0a0a0a !important;
+        border: 1px solid #333 !important;
+        color: #fff !important;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+
+    .btn-add-slot {
+        background: #10b981;
+        color: #000;
+        border-radius: 8px;
+        padding: 10px 20px;
+        font-weight: 700;
+        border: none;
+        transition: 0.3s;
+    }
+
+    .btn-add-slot:hover {
+        background: #059669;
+        box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+    }
+
+    .info-label {
+        font-size: 0.65rem;
+        font-weight: 800;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    /* Dark Modals */
+    .modal-content {
+        background: #111;
+        color: #fff;
+        border: 1px solid #10b981;
+        border-radius: 20px;
+    }
+    .modal-input {
+        background: #0a0a0a !important;
+        border: 1px solid #333 !important;
+        color: #fff !important;
+        border-radius: 8px !important;
+    }
+    .modal-header .btn-close { filter: invert(1); }
+</style>
+
+<div class="container slot-wrapper">
+    <div class="d-flex justify-content-between align-items-center mb-5 terminal-header">
+        <div>
+            <h2>Slot Configuration</h2>
+            <p class=" small mb-0">Manage energy distribution windows and real-time status.</p>
+        </div>
+        <button class="btn btn-add-slot" data-bs-toggle="modal" data-bs-target="#addSlotModal">
+            <i class="fas fa-plus me-2"></i>INITIATE SLOT
+        </button>
+    </div>
+
+    <div class="row">
+        {% for i in data %}
+        <div class="col-12">
+            <div class="slot-card p-4 border-top-0 border-bottom-0 border-end-0
+                {% if i.status == 'available' %}border-available
+                {% elif i.status == 'occupied' %}border-occupied
+                {% elif i.status == 'maintenance' %}border-maintenance{% endif %}">
+
+                <div class="row align-items-center">
+                    <div class="col-md-3 border-end border-secondary border-opacity-25">
+                        <div class="info-label mb-2">Power Window</div>
+                        <div class="time-badge">
+                            {{ i.fromtime }} <span class="text-success">→</span> {{ i.totime }}
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 text-center border-end border-secondary border-opacity-25">
+                        <div class="mb-2">
+                            <span class="info-label">Current Rate</span><br>
+                            <span class="fw-800 text-white fs-5">₹{{ i.amount }}</span>
+                        </div>
+                        <div class="info-label" style="font-size: 10px;">{{ i.date }}</div>
+                    </div>
+
+                    <div class="col-md-3 px-4 border-end border-secondary border-opacity-25">
+                        <div class="info-label mb-2">Live Telemetry</div>
+                        <form action="/myapp/UpdateStatusRelay/{{ i.id }}/" method="post">
+                            {% csrf_token %}
+                            <select name="status" class="form-select status-select" onchange="this.form.submit()">
+                                <option value="available" {% if i.status == 'available' %}selected{% endif %}>🟢 Available</option>
+                                <option value="occupied" {% if i.status == 'occupied' %}selected{% endif %}>🔵 Occupied</option>
+                                <option value="maintenance" {% if i.status == 'maintenance' %}selected{% endif %}>🟠 Maintenance</option>
+                            </select>
+                        </form>
+                    </div>
+
+                    <div class="col-md-3 text-center">
+                        <button class="btn btn-sm text-white opacity-75 hover-opacity-100 me-2"
+                                onclick="openEditModal('{{ i.id }}', '{{ i.fromtime|time:'H:i' }}', '{{ i.totime|time:'H:i' }}', '{{ i.amount }}')">
+                            <i class="fas fa-sliders text-success"></i>
+                        </button>
+                        <a href="/myapp/relay_delete_slot/{{ i.id }}/"
+                           onclick="return confirm('Terminate this slot?');"
+                           class="btn btn-sm">
+                            <i class="fas fa-trash-alt text-danger"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5 border border-secondary border-dashed rounded-4 opacity-50">
+            <i class="fas fa-microchip fa-3x mb-3 text-success"></i>
+            <h5 class="text-white">No Active Power Slots Found.</h5>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="modal fade" id="addSlotModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header border-0">
+        <h5 class="fw-bold"><i class="fas fa-plus-square text-success me-2"></i>New Slot</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="post" action="/myapp/relay_manage_slot_post/">
+        {% csrf_token %}
+        <div class="modal-body">
+            <div class="row g-3">
+                <div class="col-6">
+                    <label class="info-label">From</label>
+                    <input type="time" name="from_time" class="form-control modal-input" required>
+                </div>
+                <div class="col-6">
+                    <label class="info-label">To</label>
+                    <input type="time" name="to_time" class="form-control modal-input" required>
+                </div>
+                <div class="col-12">
+                    <label class="info-label">Rate (₹)</label>
+                    <input type="number" name="amount" class="form-control modal-input" required>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer border-0">
+          <button type="submit" class="btn btn-add-slot w-100">CONFIRM INITIATION</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="editSlotModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header border-0">
+        <h5 class="fw-bold">Modify Parameters</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="post" id="editSlotForm">
+        {% csrf_token %}
+        <div class="modal-body">
+            <div class="row g-3">
+                <div class="col-6">
+                    <label class="info-label">From</label>
+                    <input type="time" name="from_time" id="edit_from_time" class="form-control modal-input">
+                </div>
+                <div class="col-6">
+                    <label class="info-label">To</label>
+                    <input type="time" name="to_time" id="edit_to_time" class="form-control modal-input">
+                </div>
+                <div class="col-12">
+                    <label class="info-label">Update Rate (₹)</label>
+                    <input type="number" name="amount" id="edit_amount" class="form-control modal-input">
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer border-0">
+          <button type="submit" class="btn btn-add-slot w-100">APPLY CHANGES</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+    function openEditModal(id, fromtime, totime, amount) {
+        document.getElementById("editSlotForm").action = "/myapp/relay_edit_slot/" + id + "/";
+        document.getElementById("edit_from_time").value = fromtime;
+        document.getElementById("edit_to_time").value = totime;
+        document.getElementById("edit_amount").value = amount;
+        var myModal = new bootstrap.Modal(document.getElementById('editSlotModal'));
+        myModal.show();
+    }
+</script>
+{% endblock %}

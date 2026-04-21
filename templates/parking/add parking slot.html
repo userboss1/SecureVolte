@@ -1,0 +1,182 @@
+{% extends 'parking/parking_home.html' %}
+{% load static %}
+
+{% block body %}
+<style>
+    /* --- ADD SLOT CARD REDESIGN --- */
+    .add-slot-card-wide {
+        background: #FFFFFF;
+        border-radius: 30px;
+        border: 1px solid #E2E8F0;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        max-width: 850px;
+        margin: 40px auto;
+    }
+
+    /* Professional Header */
+    .add-card-header {
+        background: var(--dark-panel);
+        color: white;
+        padding: 30px 45px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 4px solid var(--secondary);
+    }
+
+    .form-label {
+        color: var(--dark-panel);
+        font-weight: 700;
+        font-size: 0.85rem;
+        margin-bottom: 10px;
+        display: block;
+    }
+
+    .form-control-custom {
+        border: 2px solid #F1F5F9;
+        border-radius: 14px;
+        padding: 14px 18px;
+        font-weight: 600;
+        color: var(--dark-panel);
+        background-color: #F8FAFC;
+        transition: 0.3s;
+    }
+
+    .form-control-custom:focus {
+        border-color: var(--primary);
+        background-color: #fff;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        outline: none;
+    }
+
+    /* Section Styling */
+    .section-divider {
+        color: var(--primary);
+        font-size: 0.9rem;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 25px;
+    }
+
+    .section-divider::after {
+        content: "";
+        flex-grow: 1;
+        height: 1px;
+        background: #E2E8F0;
+    }
+
+    .btn-create-slot {
+        background: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 16px;
+        padding: 18px;
+        font-weight: 800;
+        font-size: 1rem;
+        width: 100%;
+        transition: 0.3s;
+        box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.3);
+    }
+
+    .btn-create-slot:hover {
+        background: #4F46E5;
+        transform: translateY(-2px);
+        box-shadow: 0 20px 25px -5px rgba(99, 102, 241, 0.4);
+        color: white;
+    }
+
+    .currency-tag {
+        background: #F1F5F9;
+        border: 2px solid #F1F5F9;
+        border-right: none;
+        color: var(--dark-panel);
+        padding: 0 20px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        border-radius: 14px 0 0 14px;
+    }
+</style>
+
+<div class="container">
+    <div class="add-slot-card-wide">
+        <div class="add-card-header">
+            <div class="d-flex align-items-center">
+                <div class="me-3" style="background: rgba(255,255,255,0.1); width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-plus text-white"></i>
+                </div>
+                <div>
+                    <h4 class="fw-800 mb-0">Add New Parking Slot</h4>
+                    <p class="small mb-0 opacity-75">Fill in the timing and pricing to list your space</p>
+                </div>
+            </div>
+            <a href="/myapp/parking_manage_parking_slot/" class="btn btn-sm btn-outline-light rounded-pill px-3 fw-bold">
+                <i class="fas fa-times me-1"></i> Cancel
+            </a>
+        </div>
+
+        <div class="p-4 p-md-5">
+            <form action="/myapp/add_parking_post/" method="post">
+                {% csrf_token %}
+
+                <div class="row g-5">
+                    <div class="col-md-6 border-end">
+                        <div class="section-divider">
+                            <i class="far fa-clock"></i> TIMING
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <label class="form-label">Starts At</label>
+                                <input type="time" name="from_time" class="form-control-custom w-100" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Ends At</label>
+                                <input type="time" name="to_time" class="form-control-custom w-100" required>
+                            </div>
+                        </div>
+                        <p class="small text-muted mt-3">Select the specific time window this slot will be available for customers.</p>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="section-divider">
+                            <i class="fas fa-tag"></i> PRICING
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Rental Fee</label>
+                            <div class="d-flex">
+                                <span class="currency-tag">₹</span>
+                                <input type="number" name="amount" class="form-control-custom w-100" placeholder="0.00" style="border-radius: 0 14px 14px 0;" required>
+                            </div>
+                        </div>
+
+                        <div style="background: #F0F9FF; border: 1px solid #BAE6FD; padding: 20px; border-radius: 18px;">
+                            <div class="d-flex gap-3">
+                                <i class="fas fa-shield-check text-primary mt-1"></i>
+                                <div>
+                                    <h6 class="fw-bold mb-1" style="font-size: 0.85rem;">Instant Visibility</h6>
+                                    <p class="small text-muted mb-0">Once saved, this slot will appear as <b>Available</b> in the app immediately.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-5">
+                    <button type="submit" class="btn btn-create-slot">
+                        List This Parking Slot
+                    </button>
+                    <div class="mt-3">
+                        <i class="fas fa-lock-alt text-muted me-1 small"></i>
+                        <span class="small text-muted">Secure transaction processing enabled.</span>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

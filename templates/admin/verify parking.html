@@ -1,0 +1,210 @@
+{% extends 'admin/adminindex.html' %}
+{% load static %}
+
+{% block body %}
+<style>
+    /* --- SECURE VOLT VERIFICATION GRID --- */
+
+    /* Global Overrides for scannability */
+    h2, h5, .value-text {
+        color: #FFFFFF !important;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    }
+
+    .request-card {
+        background: rgba(15, 23, 42, 0.85);
+        backdrop-filter: blur(15px);
+        border-radius: 25px;
+        border: 1px solid var(--glass-border);
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        position: relative;
+        overflow: hidden;
+        height: 100%;
+    }
+
+    .request-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 0 30px rgba(16, 185, 129, 0.2);
+        border-color: var(--emerald-glow);
+    }
+
+    /* Status HUD Banners */
+    .status-banner {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding: 6px 20px;
+        font-size: 10px;
+        font-weight: 900;
+        text-transform: uppercase;
+        border-bottom-left-radius: 15px;
+        letter-spacing: 1px;
+    }
+
+    .status-pending {
+        background: var(--cyber-yellow);
+        color: #000;
+        box-shadow: 0 0 10px rgba(250, 204, 21, 0.4);
+        animation: pulse-yellow 2s infinite;
+    }
+    .status-approved { background: var(--emerald-glow); color: #000; }
+    .status-rejected { background: #ef4444; color: #fff; }
+
+    @keyframes pulse-yellow {
+        0% { opacity: 1; }
+        50% { opacity: 0.7; }
+        100% { opacity: 1; }
+    }
+
+    /* UI Elements */
+    .id-proof-box {
+        background: rgba(2, 6, 23, 0.4);
+        border: 1px dashed var(--glass-border);
+        border-radius: 15px;
+        padding: 20px;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-bottom: 15px;
+    }
+
+    .label-text {
+        font-size: 9px;
+        color: var(--emerald-glow);
+        text-transform: uppercase;
+        font-weight: 800;
+        letter-spacing: 1px;
+        margin-bottom: 2px;
+        opacity: 0.8;
+    }
+
+    .value-text {
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .action-footer {
+        border-top: 1px solid var(--glass-border);
+        padding-top: 15px;
+        margin-top: auto;
+    }
+
+    .btn-action {
+        border-radius: 12px;
+        font-weight: 800;
+        font-size: 11px;
+        padding: 10px 15px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        transition: 0.3s;
+    }
+
+    .btn-accept {
+        background: var(--emerald-glow);
+        border: none;
+        color: var(--obsidian);
+    }
+
+    .btn-accept:hover {
+        background: #fff;
+        transform: scale(1.05);
+    }
+
+    .btn-reject {
+        background: transparent;
+        border: 1px solid #ef4444;
+        color: #ef4444;
+    }
+
+    .btn-reject:hover {
+        background: #ef4444;
+        color: #fff;
+    }
+
+    .text-muted { color: #cbd5e1 !important; }
+</style>
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h2 class="fw-800 mb-1">AUTH_TERMINAL</h2>
+            <p class="text-muted small fw-bold text-uppercase">Partner Infrastructure Verification</p>
+        </div>
+        <div class="text-end">
+            <span class="badge rounded-pill px-3 py-2" style="background: rgba(250, 204, 21, 0.1); border: 1px solid var(--cyber-yellow); color: var(--cyber-yellow);">
+                <i class="fas fa-satellite-dish fa-spin me-2"></i> MONITORING_REQUESTS
+            </span>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {% for i in data %}
+        <div class="col-md-6 col-lg-4">
+            <div class="request-card p-4 d-flex flex-column">
+                <div class="status-banner status-{{ i.status }}">
+                    {{ i.status }}
+                </div>
+
+                <div class="id-proof-box">
+                    <i class="fas fa-file-contract fa-2x mb-2 text-info"></i>
+                    <br>
+                    <a href="{{ i.idproof.url }}" target="_blank" class="btn btn-sm btn-outline-light rounded-pill px-3" style="font-size: 10px; font-weight: 800;">
+                        <i class="fas fa-eye me-1"></i> SCAN_DOCUMENTS
+                    </a>
+                </div>
+
+                <h5 class="fw-bold mb-1">{{ i.name }}</h5>
+                <p class="text-muted small mb-3"><i class="fas fa-map-marker-alt me-1 text-info"></i> {{ i.place }}</p>
+
+                <div class="info-grid">
+                    <div>
+                        <p class="label-text">Comm_Line</p>
+                        <p class="value-text">{{ i.phone }}</p>
+                    </div>
+                    <div>
+                        <p class="label-text">GPS_Coordinates</p>
+                        <a href="https://www.google.com/maps?q={{ i.latitude }},{{ i.longitude }}" target="_blank" class="text-info text-decoration-none small fw-bold">
+                           <i class="fas fa-location-arrow me-1"></i> OPEN_HUD
+                        </a>
+                    </div>
+                    <div class="col-12">
+                        <p class="label-text">Data_Link (Email)</p>
+                        <p class="value-text small">{{ i.email }}</p>
+                    </div>
+                </div>
+
+                <div class="action-footer">
+                    {% if i.status == 'pending' %}
+                    <div class="d-flex gap-2">
+                        <a href="/myapp/AcceptParking/{{ i.id }}/" class="btn btn-accept btn-action flex-grow-1">
+                            <i class="fas fa-check me-1"></i> APPROVE_NODE
+                        </a>
+                        <a href="/myapp/RejectParking/{{ i.id }}/" class="btn btn-reject btn-action flex-grow-1" onclick="return confirm('Deny Grid Access to this owner?')">
+                            <i class="fas fa-times me-1"></i> REJECT
+                        </a>
+                    </div>
+                    {% else %}
+                    <div class="text-center">
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <div class="mb-4">
+                <i class="fas fa-shield-check fa-5x text-success opacity-25"></i>
+            </div>
+            <h4 class="fw-bold text-white">GRID_SECURED</h4>
+            <p class="text-muted">No pending authorization requests in the queue.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}

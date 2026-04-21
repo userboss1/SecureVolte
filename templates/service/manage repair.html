@@ -1,0 +1,57 @@
+{% extends 'service/index.html' %}
+
+{% block body %}
+<style>
+    .header-bar, .service-row {
+        background: rgba(17, 26, 23, 0.92);
+        border: 1px solid #22312d;
+        border-radius: 20px;
+    }
+    .service-row { margin-bottom: 16px; overflow: hidden; }
+    .action-btn {
+        border-radius: 10px;
+        font-weight: 700;
+        padding: 9px 14px;
+        text-decoration: none;
+    }
+</style>
+
+<div class="header-bar d-flex justify-content-between align-items-center p-4 mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">Manage Services</h3>
+        <p class="text-light opacity-75 mb-0">Your service-center catalog is managed here.</p>
+    </div>
+    <a href="/myapp/servicecenter_manage_repair_add_new/" class="btn btn-warning fw-bold">Add Service</a>
+</div>
+
+{% for i in data %}
+<div class="service-row">
+    <div class="row g-0 align-items-center">
+        <div class="col-md-3 p-4 border-end border-secondary">
+            <h5 class="fw-bold mb-1">{{ i.name }}</h5>
+            <span class="badge text-bg-warning">{{ i.type }}</span>
+        </div>
+        <div class="col-md-4 p-4 border-end border-secondary text-light opacity-75">
+            {{ i.details }}
+        </div>
+        <div class="col-md-2 p-4 border-end border-secondary">
+            <div class="small text-uppercase opacity-50">Price</div>
+            <div class="fw-bold fs-5">Rs. {{ i.price }}</div>
+        </div>
+        <div class="col-md-3 p-4">
+            <div class="d-flex flex-wrap gap-2 justify-content-center">
+                <a href="/myapp/servicecenter_view_service_request/{{ i.id }}/" class="btn btn-outline-warning action-btn">View Request/Booking</a>
+                <a href="/myapp/servicecenter_view_feedback/{{ i.id }}/" class="btn btn-outline-info action-btn">View Feedback</a>
+                <a href="/myapp/servicecenter_manage_repair_edit/{{ i.id }}/" class="btn btn-outline-light action-btn">Edit</a>
+                <a href="/myapp/delete_servicecenter_manage_repair/{{ i.id }}/" class="btn btn-outline-danger action-btn" onclick="return confirm('Delete this service?');">Delete</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% empty %}
+<div class="header-bar text-center p-5">
+    <h4 class="fw-bold">No services added</h4>
+    <p class="text-light opacity-75 mb-0">Add the first service to start receiving bookings.</p>
+</div>
+{% endfor %}
+{% endblock %}

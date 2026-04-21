@@ -1,0 +1,154 @@
+{% extends 'Relay station/index.html' %}
+{% block body %}
+<style>
+    /* Professional List Styling */
+    .booking-container {
+        max-width: 1100px;
+        margin: 40px auto;
+    }
+
+    .booking-card {
+        background: #ffffff;
+        border-radius: 20px;
+        border: 1px solid rgba(176, 146, 106, 0.2);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.03);
+        overflow: hidden;
+        transition: 0.3s;
+        margin-bottom: 20px;
+    }
+
+    .booking-card:hover {
+        transform: scale(1.01);
+        border-color: #B0926A;
+    }
+
+    .user-pill {
+        background: #E0F2FE;
+        color: #433422;
+        padding: 8px 18px;
+        border-radius: 50px;
+        font-weight: 800;
+        font-size: 0.9rem;
+    }
+
+    .slot-timing {
+        background: #f8fafc;
+        border-radius: 12px;
+        padding: 10px 15px;
+        border: 1px solid #eee;
+        display: inline-block;
+    }
+
+    .date-text {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #B0926A;
+        text-transform: uppercase;
+        margin-bottom: 2px;
+    }
+
+    /* Buttons */
+    .btn-action {
+        border-radius: 10px;
+        padding: 10px 20px;
+        font-weight: 800;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .btn-accept {
+        background: #B0926A;
+        color: white;
+        border: none;
+    }
+
+    .btn-accept:hover {
+        background: #433422;
+        color: white;
+    }
+
+    .status-badge {
+        padding: 12px 25px;
+        border-radius: 12px;
+        font-weight: 800;
+        letter-spacing: 1px;
+    }
+</style>
+
+<div class="container booking-container">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <h2 class="fw-800" style="color: #433422;">Booking Verification</h2>
+            <p class="text-muted mb-0">Approve or manage user reservations for your charging slots.</p>
+        </div>
+        <div class="text-end">
+            <span class="badge bg-white border text-dark px-3 py-2 shadow-sm rounded-pill">
+                <i class="fas fa-list-check me-2 text-primary"></i>Total Requests: {{ data|length }}
+            </span>
+        </div>
+    </div>
+
+    <div class="row">
+        {% for i in data %}
+        <div class="col-12">
+            <div class="booking-card">
+                <div class="row align-items-center g-0">
+
+                    <div class="col-md-3 p-4 border-end text-center">
+                        <div class="avatar-sm bg-light rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2" style="width: 50px; height: 50px;">
+                            <i class="fas fa-user text-muted"></i>
+                        </div>
+                        <span class="user-pill d-inline-block">{{ i.USER.name }}</span>
+                        <p class="small text-muted mt-2 mb-0">ID: #SV-{{ i.id }}</p>
+                    </div>
+
+                    <div class="col-md-3 p-4 border-end text-center">
+                        <p class="date-text">Reserved Slot</p>
+                        <div class="slot-timing fw-bold">
+                            {{ i.SLOT.fromtime }} - {{ i.SLOT.totime }}
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 p-4 border-end text-center">
+                        <div class="mb-2">
+                            <p class="date-text">Session Date</p>
+                            <span class="fw-bold">{{ i.date }}</span>
+                        </div>
+                        <div>
+                            <p class="date-text">To Date</p>
+                            <span class="fw-bold">{{ i.to_date }}</span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 p-4 text-center bg-light">
+                        {% if i.status == 'pending' %}
+                            <div class="d-grid gap-2">
+                                <a href="/myapp/RelayAcceptBooking/{{ i.id }}/" class="btn btn-action btn-accept">
+                                    <i class="fas fa-check me-2"></i>Accept
+                                </a>
+                                <a href="/myapp/RelayRejectBooking/{{ i.id }}/" class="btn btn-action btn-outline-danger">
+                                    <i class="fas fa-times me-2"></i>Reject
+                                </a>
+                            </div>
+                        {% else %}
+                            <span class="status-badge d-block
+                                {% if i.status == 'accepted' %}bg-success text-white{% else %}bg-info text-dark{% endif %}">
+                                {{ i.status|upper }}
+                            </span>
+                        {% endif %}
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <i class="fas fa-inbox fa-4x text-muted opacity-25 mb-3"></i>
+            <h5 class="text-muted">No pending booking requests.</h5>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}

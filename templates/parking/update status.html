@@ -1,0 +1,158 @@
+{% extends 'parking/parking_home.html' %}
+{% load static %}
+
+{% block body %}
+<style>
+    /* --- STATUS UPDATE CARD REDESIGN --- */
+    .update-status-card {
+        background: #FFFFFF;
+        border-radius: 30px;
+        border: 1px solid #E2E8F0;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        max-width: 850px;
+        margin: 60px auto;
+    }
+
+    /* Header with Indigo Gradient */
+    .update-header {
+        background: linear-gradient(135deg, var(--dark-panel) 0%, #1e293b 100%);
+        color: white;
+        padding: 30px 45px;
+        border-bottom: 4px solid var(--secondary);
+    }
+
+    .form-label {
+        color: var(--dark-panel);
+        font-weight: 700;
+        font-size: 0.9rem;
+        margin-bottom: 12px;
+        display: block;
+    }
+
+    /* Modern Dropdown Styling */
+    .form-select-custom {
+        border: 2px solid #F1F5F9;
+        border-radius: 14px;
+        padding: 14px 18px;
+        font-weight: 600;
+        color: var(--dark-panel);
+        background-color: #F8FAFC;
+        transition: 0.3s;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%2364748b' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 1.25rem center;
+        background-size: 16px 12px;
+    }
+
+    .form-select-custom:focus {
+        border-color: var(--primary);
+        background-color: #fff;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        outline: none;
+    }
+
+    /* Side Info Box */
+    .info-box {
+        background: #F0F9FF;
+        border-radius: 20px;
+        padding: 25px;
+        border: 1px solid #BAE6FD;
+    }
+
+    .btn-save-status {
+        background: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 14px;
+        padding: 16px;
+        font-weight: 700;
+        width: 100%;
+        transition: 0.3s;
+        box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.3);
+    }
+
+    .btn-save-status:hover {
+        background: #4F46E5;
+        transform: translateY(-2px);
+        box-shadow: 0 20px 25px -5px rgba(99, 102, 241, 0.4);
+    }
+</style>
+
+<div class="container">
+    <div class="update-status-card">
+        <div class="update-header">
+            <div class="d-flex align-items-center">
+                <div class="me-3" style="background: rgba(255,255,255,0.1); width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-edit text-white"></i>
+                </div>
+                <div>
+                    <h4 class="fw-800 mb-0">Update Slot Availability</h4>
+                    <p class="small mb-0 opacity-75">Manually override the current status of this space</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-4 p-md-5">
+            <form method="POST" action="/myapp/update_status_post/">
+                {% csrf_token %}
+                <input type="hidden" name="id" value="{{ id }}">
+
+                <div class="row g-5">
+                    <div class="col-md-7">
+                        <div class="mb-4">
+                            <label class="form-label">Current Status</label>
+                            <select name="status" class="form-select form-select-custom w-100">
+                                <option value="available" {% if data.status == 'available' %}selected{% endif %}>
+                                    🟢 Available for Booking
+                                </option>
+                                <option value="occupied" {% if data.status == 'occupied' %}selected{% endif %}>
+                                    🔴 Currently Occupied
+                                </option>
+                                <option value="maintenance" {% if data.status == 'maintenance' %}selected{% endif %}>
+                                    🟠 Under Maintenance
+                                </option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-save-status">
+                            Save Changes
+                        </button>
+                    </div>
+
+                    <div class="col-md-5">
+                        <div class="info-box mb-3">
+                            <div class="d-flex gap-3">
+                                <i class="fas fa-lightbulb text-primary mt-1"></i>
+                                <div>
+                                    <h6 class="fw-bold mb-1">Quick Tip</h6>
+                                    <p class="small text-muted mb-0">
+                                        If you select <b>Occupied</b> or <b>Maintenance</b>, this slot will no longer appear as an option for customers on the app.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-center">
+                            <a href="/myapp/parking_manage_parking_slot/" class="btn btn-link text-muted text-decoration-none fw-bold small">
+                                <i class="fas fa-arrow-left me-1"></i> Cancel and go back
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Just a little UI touch: Change select background based on value
+    const select = document.querySelector('.form-select-custom');
+    select.addEventListener('change', (e) => {
+        if(e.target.value === 'available') select.style.borderColor = '#10B981';
+        else if(e.target.value === 'occupied') select.style.borderColor = '#EF4444';
+        else select.style.borderColor = '#F59E0B';
+    });
+</script>
+{% endblock %}

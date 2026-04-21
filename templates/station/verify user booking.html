@@ -1,0 +1,128 @@
+{% extends 'station/index.html' %}
+{% load static %}
+
+{% block body %}
+<style>
+    .booking-container {
+        max-width: 1120px;
+        margin: 24px auto;
+    }
+    .booking-card {
+        background: rgba(17, 17, 17, 0.95);
+        border: 1px solid #1f2937;
+        border-radius: 20px;
+        overflow: hidden;
+        margin-bottom: 16px;
+        transition: 0.22s ease;
+    }
+    .booking-card:hover {
+        border-color: var(--emerald);
+        transform: translateY(-2px);
+    }
+    .user-pill {
+        background: rgba(16, 185, 129, 0.12);
+        color: #9ef3cf;
+        padding: 8px 16px;
+        border-radius: 999px;
+        font-weight: 800;
+        font-size: 0.88rem;
+    }
+    .slot-timing {
+        background: #0a0f15;
+        border: 1px solid #273242;
+        border-radius: 12px;
+        padding: 10px 15px;
+        display: inline-block;
+        color: #f8fafc;
+        font-family: 'Space Mono', monospace;
+    }
+    .date-text {
+        font-size: 0.7rem;
+        font-weight: 800;
+        color: var(--text-gray);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-bottom: 4px;
+    }
+    .status-badge {
+        padding: 12px 18px;
+        border-radius: 14px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+    }
+</style>
+
+<div class="container booking-container">
+    <div class="panel-dark p-4 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <div class="eyebrow mb-2">Booking Queue</div>
+            <h2 class="section-title mb-1">Booking Verification</h2>
+            <p class="small mb-0">Approve or reject user reservations for station charging slots.</p>
+        </div>
+        <span class="badge rounded-pill px-3 py-2" style="background: rgba(16, 185, 129, 0.12); color: #9ef3cf; border: 1px solid rgba(16, 185, 129, 0.28);">
+            Total Requests: {{ data|length }}
+        </span>
+    </div>
+
+    <div class="row">
+        {% for i in data %}
+        <div class="col-12">
+            <div class="booking-card">
+                <div class="row align-items-center g-0">
+                    <div class="col-md-3 p-4 border-end border-secondary border-opacity-10 text-center">
+                        <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width: 52px; height: 52px; background: rgba(255,255,255,0.04);">
+                            <i class="fas fa-user text-white-50"></i>
+                        </div>
+                        <div><span class="user-pill d-inline-block">{{ i.USER.name }}</span></div>
+                        <p class="small mt-3 mb-1">{{ i.USER.email }}</p>
+                        <p class="small mb-0">Request ID: #SV-{{ i.id }}</p>
+                    </div>
+
+                    <div class="col-md-3 p-4 border-end border-secondary border-opacity-10 text-center">
+                        <div class="date-text">Reserved Slot</div>
+                        <div class="slot-timing">{{ i.SLOT.fromtime }} - {{ i.SLOT.totime }}</div>
+                    </div>
+
+                    <div class="col-md-3 p-4 border-end border-secondary border-opacity-10 text-center">
+                        <div class="mb-3">
+                            <div class="date-text">Session Date</div>
+                            <div class="fw-bold text-white">{{ i.date }}</div>
+                        </div>
+                        <div>
+                            <div class="date-text">Until</div>
+                            <div class="fw-bold text-white">{{ i.to_date }}</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 p-4">
+                        {% if i.status == 'pending' %}
+                        <div class="d-grid gap-2">
+                            <a href="/myapp/StationAcceptBooking/{{ i.id }}/" class="btn btn-station-primary">
+                                <i class="fas fa-check me-2"></i>Accept
+                            </a>
+                            <a href="/myapp/StationRejectBooking/{{ i.id }}/" class="btn btn-outline-danger">
+                                <i class="fas fa-times me-2"></i>Reject
+                            </a>
+                        </div>
+                        {% else %}
+                        <div class="status-badge text-center {% if i.status == 'accepted' %}bg-success text-white{% else %}bg-info text-dark{% endif %}">
+                            {{ i.status|upper }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="panel-dark text-center p-5">
+                <i class="fas fa-inbox fa-3x text-success opacity-50 mb-3"></i>
+                <h5 class="text-white">No pending booking requests</h5>
+                <p class="small mb-0">New charging reservations will appear here.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}

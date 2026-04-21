@@ -1,0 +1,245 @@
+{% extends 'service/index.html' %}
+
+{% block body %}
+<style>
+    .toolbar-card,
+    .feedback-card,
+    .service-filter-card,
+    .metric-pill {
+        background: rgba(17, 26, 23, 0.92);
+        border: 1px solid #22312d;
+        border-radius: 18px;
+    }
+    .toolbar-card {
+        padding: 22px 24px;
+    }
+    .metric-pill {
+        padding: 14px 18px;
+        min-height: 100%;
+    }
+    .metric-value {
+        font-size: 1.35rem;
+        font-weight: 800;
+        line-height: 1;
+    }
+    .service-filter-card {
+        padding: 12px;
+    }
+    .filter-link {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 12px;
+        border-radius: 12px;
+        text-decoration: none;
+        color: #fff;
+        border: 1px solid transparent;
+        margin-bottom: 8px;
+    }
+    .filter-link:last-child {
+        margin-bottom: 0;
+    }
+    .filter-link:hover,
+    .filter-link.active {
+        background: rgba(249, 115, 22, 0.12);
+        border-color: #f97316;
+    }
+    .feedback-card {
+        padding: 18px 20px;
+        margin-bottom: 14px;
+    }
+    .rating-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(249, 115, 22, 0.12);
+        color: #ffb37d;
+        font-weight: 700;
+        font-size: 0.9rem;
+    }
+    .meta-line {
+        color: #9fb0a8;
+        font-size: 0.85rem;
+    }
+    .feedback-text {
+        font-size: 0.95rem;
+        line-height: 1.5;
+    }
+    .reply-preview,
+    .reply-compose {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid #22312d;
+        border-radius: 14px;
+    }
+    .reply-preview {
+        padding: 12px 14px;
+    }
+    .reply-compose {
+        margin-top: 12px;
+    }
+    .reply-toggle {
+        cursor: pointer;
+        list-style: none;
+        padding: 12px 14px;
+        font-weight: 700;
+        color: #ffb37d;
+    }
+    .reply-toggle::-webkit-details-marker {
+        display: none;
+    }
+    .reply-textarea {
+        min-height: 88px;
+        background: rgba(7, 12, 11, 0.9);
+        border: 1px solid #2e423d;
+        color: #fff;
+        border-radius: 10px;
+    }
+    .reply-textarea:focus {
+        background: rgba(7, 12, 11, 0.95);
+        color: #fff;
+        border-color: #f97316;
+        box-shadow: none;
+    }
+    @media (max-width: 991px) {
+        .service-filter-card {
+            margin-bottom: 4px;
+        }
+    }
+</style>
+
+<div class="toolbar-card mb-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h3 class="fw-bold mb-1">Service Feedback</h3>
+            <p class="text-light opacity-75 mb-0 small">
+                {% if current_service %}
+                Feedback for {{ current_service.name }}
+                {% else %}
+                Ratings and reviews for all services added by your center
+                {% endif %}
+            </p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="/myapp/servicecenter_view_feedback/" class="btn btn-outline-light btn-sm">All Feedback</a>
+            <a href="/myapp/servicecenter_manage_repair/" class="btn btn-warning btn-sm fw-bold">Back to Services</a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-4">
+        <div class="metric-pill">
+            <div class="small text-uppercase opacity-50 mb-1">Entries</div>
+            <div class="metric-value">{{ total_feedbacks }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="metric-pill">
+            <div class="small text-uppercase opacity-50 mb-1">Average Rating</div>
+            <div class="metric-value">
+                {% if average_rating %}
+                {{ average_rating|floatformat:1 }}/5
+                {% else %}
+                --
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="metric-pill">
+            <div class="small text-uppercase opacity-50 mb-1">Services</div>
+            <div class="metric-value">{{ services|length }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-3">
+        <div class="service-filter-card">
+            <div class="small text-uppercase opacity-50 px-2 pt-2 pb-2">Services</div>
+            <a href="/myapp/servicecenter_view_feedback/" class="filter-link {% if not current_service %}active{% endif %}">
+                <span>All Services</span>
+                <span class="badge text-bg-light">{{ overall_feedbacks }}</span>
+            </a>
+            {% for service in services %}
+            <a href="/myapp/servicecenter_view_feedback/{{ service.id }}/" class="filter-link {% if current_service and current_service.id == service.id %}active{% endif %}">
+                <span>
+                    <span class="d-block fw-bold small">{{ service.name }}</span>
+                    <span class="small text-light opacity-75">{{ service.type }}</span>
+                </span>
+                <span class="badge text-bg-warning">
+                    {{ service.feedback_count }}
+                    {% if service.average_rating %}
+                    | {{ service.average_rating|floatformat:1 }}
+                    {% endif %}
+                </span>
+            </a>
+            {% empty %}
+            <div class="px-2 py-3 text-light opacity-75 small">No services added yet.</div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="col-lg-9">
+        {% for i in data %}
+        <div class="feedback-card">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                <div>
+                    <div class="fw-bold">{{ i.USER.name }}</div>
+                    <div class="meta-line">{{ i.USER.email }}</div>
+                </div>
+                <div class="text-end">
+                    <div class="rating-badge">
+                        <i class="fas fa-star"></i>
+                        {{ i.rating|floatformat:1 }}/5
+                    </div>
+                    <div class="meta-line mt-1">{{ i.date }}</div>
+                </div>
+            </div>
+
+            <div class="meta-line mb-2">
+                <span class="fw-bold text-white">{{ i.SERVICE.name }}</span>
+                <span class="mx-1">|</span>
+                <span>{{ i.SERVICE.type }}</span>
+            </div>
+
+            <div class="feedback-text">{{ i.feedbacks }}</div>
+
+            {% if i.reply %}
+            <div class="reply-preview mt-3">
+                <div class="small text-uppercase opacity-50 mb-1">Reply Sent</div>
+                <div class="small">{{ i.reply }}</div>
+            </div>
+            {% else %}
+            <details class="reply-compose">
+                <summary class="reply-toggle">Reply to Feedback</summary>
+                <form method="post" action="/myapp/servicecenter_reply_feedback/{{ i.id }}/" class="p-3 pt-0">
+                    {% csrf_token %}
+                    {% if current_service %}
+                    <input type="hidden" name="service_id" value="{{ current_service.id }}">
+                    {% endif %}
+                    <textarea
+                        name="reply"
+                        class="form-control reply-textarea mb-3"
+                        placeholder="Write a short reply"
+                        required
+                    ></textarea>
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" class="btn btn-warning btn-sm fw-bold">Send Reply</button>
+                    </div>
+                </form>
+            </details>
+            {% endif %}
+        </div>
+        {% empty %}
+        <div class="toolbar-card text-center p-5">
+            <h4 class="fw-bold">No feedback found</h4>
+            <p class="text-light opacity-75 mb-0">User feedback for your services will appear here after ratings are submitted.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

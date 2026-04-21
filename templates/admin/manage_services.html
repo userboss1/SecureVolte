@@ -1,0 +1,389 @@
+{% extends 'admin/adminindex.html' %}
+{% load static %}
+
+{% block body %}
+<style>
+    .admin-wrapper { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
+
+    /* Service Card Design */
+    .center-card {
+        background: #111111;
+        border-radius: 16px;
+        border: 1px solid #1f1f1f;
+        overflow: hidden;
+        transition: 0.3s ease;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .center-card:hover {
+        border-color: #10b981;
+        transform: translateY(-5px);
+    }
+
+    .img-frame { height: 160px; position: relative; background: #0a0a0a; }
+    .center-img { width: 100%; height: 100%; object-fit: cover; opacity: 0.8; }
+
+    .type-tag {
+        position: absolute;
+        bottom: 10px;
+        left: 10px;
+        background: #10b981;
+        color: #000;
+        padding: 2px 10px;
+        border-radius: 4px;
+        font-size: 0.65rem;
+        font-weight: 800;
+        text-transform: uppercase;
+    }
+
+    .center-body { padding: 20px; flex-grow: 1; }
+    .center-name { color: #fff; font-weight: 700; font-size: 1.1rem; margin-bottom: 5px; }
+    .center-loc { font-size: 0.8rem; color: #10b981; margin-bottom: 10px; }
+    .center-info { font-size: 0.85rem; color: #94a3b8; margin-bottom: 5px; }
+
+    /* Action Bar */
+    .center-actions {
+        padding: 15px;
+        background: #0a0a0a;
+        display: flex;
+        gap: 8px;
+        border-top: 1px solid #1f1f1f;
+    }
+
+    .btn-action-edit {
+        flex: 1;
+        background: transparent;
+        color: #10b981;
+        border: 1px solid #10b981;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 0.75rem;
+        padding: 6px;
+    }
+
+    .btn-action-del {
+        background: rgba(239, 68, 68, 0.1);
+        color: #ef4444;
+        border: 1px solid #ef4444;
+        border-radius: 8px;
+        padding: 6px 12px;
+    }
+
+    /* Modal & Form Fixes */
+    .modal-content { background: #111; color: #fff; border: 1px solid #1f1f1f; border-radius: 20px; }
+    .form-label { color: #10b981; font-size: 0.65rem; font-weight: 800; text-transform: uppercase; margin-bottom: 5px; }
+    
+    .form-control { 
+        background: #0a0a0a !important; 
+        border: 1px solid #333 !important; 
+        color: #fff !important; 
+        border-radius: 8px; 
+    }
+
+    .form-control::placeholder { color: #64748b !important; opacity: 1; }
+    .modal-header .btn-close { filter: invert(1); }
+    
+    .btn-emerald { background: #10b981; color: #000; font-weight: 700; border-radius: 8px; border: none; padding: 10px; }
+    .map-picker {
+        height: 280px;
+        border-radius: 16px;
+        border: 1px solid #10b981;
+        overflow: hidden;
+    }
+    .coord-input {
+        background: rgba(16, 185, 129, 0.12) !important;
+        border: 1px solid #10b981 !important;
+        color: #d1fae5 !important;
+        font-weight: 700;
+        text-align: center;
+    }
+</style>
+
+<div class="container admin-wrapper">
+    <div class="d-flex justify-content-between align-items-end mb-5">
+        <div>
+            <h2 class="text-white fw-800 mb-1">Service Centers</h2>
+            <p class=" small mb-0">Manage authorized maintenance and repair partners.</p>
+        </div>
+        <button class="btn btn-emerald px-4" data-bs-toggle="modal" data-bs-target="#addCenterModal">
+            <i class="fas fa-plus me-2"></i>REGISTER CENTER
+        </button>
+    </div>
+
+    <div class="row g-4">
+        {% for i in data %}
+        <div class="col-md-4 col-lg-3">
+            <div class="center-card">
+                <div class="img-frame">
+                    <img src="{{ i.photo.url }}" class="center-img">
+                    <span class="type-tag">{{ i.type }}</span>
+                </div>
+                <div class="center-body">
+                    <h5 class="center-name">{{ i.name }}</h5>
+                    <div class="center-loc"><i class="fas fa-map-marker-alt me-1"></i> {{ i.place }}</div>
+                    <div class="center-info"><i class="fas fa-phone me-2"></i>{{ i.phone }}</div>
+                    <div class="center-info"><i class="fas fa-envelope me-2"></i>{{ i.email }}</div>
+                </div>
+                <div class="center-actions">
+                    <button class="btn-action-edit" data-bs-toggle="modal" data-bs-target="#editModal{{ i.id }}">
+                        EDIT
+                    </button>
+                    <a href="/myapp/RemoveServiceCenter/{{ i.id }}" class="btn-action-del" onclick="return confirm('Remove this center and its login?')">
+                        <i class="fas fa-trash-alt"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="editModal{{ i.id }}" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <form method="post" action="/myapp/EditServiceCenter/{{ i.id }}/" enctype="multipart/form-data" class="modal-content">
+                    {% csrf_token %}
+                    <div class="modal-header border-0 p-4">
+                        <h5 class="fw-bold">Edit Service Center</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-4 pt-0">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Center Name</label>
+                                <input type="text" name="name" value="{{ i.name }}" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Type / Category</label>
+                                <input type="text" name="type" value="{{ i.type }}" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Place</label>
+                                <input type="text" name="place" value="{{ i.place }}" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Phone</label>
+                                <input type="text" name="phone" value="{{ i.phone }}" class="form-control" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Email</label>
+                                <input type="email" name="email" value="{{ i.email }}" class="form-control" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label d-block">Pick Center Location</label>
+                                <div class="input-group mb-2">
+                                    <input type="text" id="editSearch{{ i.id }}" class="form-control" placeholder="Search location">
+                                    <button
+                                        type="button"
+                                        class="btn btn-emerald"
+                                        data-map-search
+                                        data-map-id="editMap{{ i.id }}"
+                                        data-lat-id="editLat{{ i.id }}"
+                                        data-lng-id="editLng{{ i.id }}"
+                                        data-search-id="editSearch{{ i.id }}"
+                                    >
+                                        <i class="fas fa-search"></i>
+                                    </button>
+                                </div>
+                                <div
+                                    id="editMap{{ i.id }}"
+                                    class="map-picker"
+                                    data-default-lat="{{ i.latitude }}"
+                                    data-default-lng="{{ i.longitude }}"
+                                ></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Latitude</label>
+                                <input type="text" name="latitude" id="editLat{{ i.id }}" value="{{ i.latitude }}" class="form-control coord-input" readonly required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Longitude</label>
+                                <input type="text" name="longitude" id="editLng{{ i.id }}" value="{{ i.longitude }}" class="form-control coord-input" readonly required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Update Photo (Leave empty to keep current)</label>
+                                <input type="file" name="photo" class="form-control">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 p-4">
+                        <button type="submit" class="btn btn-emerald w-100">SAVE UPDATES</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="modal fade" id="addCenterModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <form method="post" action="/myapp/ManageServices/" enctype="multipart/form-data" class="modal-content">
+            {% csrf_token %}
+            <div class="modal-header border-0 p-4">
+                <h5 class="fw-bold">New Service Center Registration</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4 pt-0">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Center Name</label>
+                        <input type="text" name="name" class="form-control" placeholder="e.g. Tesla Support" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Category</label>
+                        <input type="text" name="type" class="form-control" placeholder="Repair/Maintenance" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Place</label>
+                        <input type="text" name="place" class="form-control" placeholder="City" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Phone</label>
+                        <input type="text" name="phone" class="form-control" placeholder="+91..." required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" class="form-control" placeholder="center@example.com" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Center Photo</label>
+                        <input type="file" name="photo" class="form-control" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label d-block">Pick Center Location</label>
+                        <div class="input-group mb-2">
+                            <input type="text" id="addCenterSearch" class="form-control" placeholder="Search location">
+                            <button
+                                type="button"
+                                class="btn btn-emerald"
+                                data-map-search
+                                data-map-id="addCenterMap"
+                                data-lat-id="addCenterLat"
+                                data-lng-id="addCenterLng"
+                                data-search-id="addCenterSearch"
+                            >
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                        <div
+                            id="addCenterMap"
+                            class="map-picker"
+                            data-default-lat="20.5937"
+                            data-default-lng="78.9629"
+                        ></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Latitude</label>
+                        <input type="text" name="latitude" id="addCenterLat" class="form-control coord-input" readonly required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Longitude</label>
+                        <input type="text" name="longitude" id="addCenterLng" class="form-control coord-input" readonly required>
+                    </div>
+                    <div class="col-12 mt-4">
+                        <h6 class="text-success small fw-bold text-uppercase">Account Credentials</h6>
+                        <hr class="border-secondary mt-1">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Username</label>
+                        <input type="text" name="username" class="form-control" placeholder="Login ID" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Password</label>
+                        <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 p-4">
+                <button type="submit" class="btn btn-emerald w-100">CREATE CENTER & ACCOUNT</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    const mapPickers = {};
+
+    function updateMapCoords(latId, lngId, latlng) {
+        document.getElementById(latId).value = Number(latlng.lat).toFixed(6);
+        document.getElementById(lngId).value = Number(latlng.lng).toFixed(6);
+    }
+
+    function initializeMapPicker(mapId, latId, lngId, defaultLat, defaultLng) {
+        if (mapPickers[mapId]) {
+            setTimeout(() => mapPickers[mapId].map.invalidateSize(), 150);
+            return mapPickers[mapId];
+        }
+
+        const map = L.map(mapId).setView([defaultLat, defaultLng], 13);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png').addTo(map);
+
+        const marker = L.marker([defaultLat, defaultLng], { draggable: true }).addTo(map);
+        marker.on('dragend', () => updateMapCoords(latId, lngId, marker.getLatLng()));
+        map.on('click', (event) => {
+            marker.setLatLng(event.latlng);
+            updateMapCoords(latId, lngId, event.latlng);
+        });
+
+        updateMapCoords(latId, lngId, { lat: defaultLat, lng: defaultLng });
+        mapPickers[mapId] = { map, marker, latId, lngId };
+        setTimeout(() => map.invalidateSize(), 150);
+        return mapPickers[mapId];
+    }
+
+    function setupModalMap(modalId, mapId, latId, lngId) {
+        const modal = document.getElementById(modalId);
+        if (!modal) {
+            return;
+        }
+
+        modal.addEventListener('shown.bs.modal', () => {
+            const mapNode = document.getElementById(mapId);
+            const defaultLat = parseFloat(mapNode.dataset.defaultLat) || 20.5937;
+            const defaultLng = parseFloat(mapNode.dataset.defaultLng) || 78.9629;
+            initializeMapPicker(mapId, latId, lngId, defaultLat, defaultLng);
+        });
+    }
+
+    function searchMapLocation(mapId, latId, lngId, searchId) {
+        const query = document.getElementById(searchId).value.trim();
+        if (!query) {
+            return;
+        }
+
+        const picker = mapPickers[mapId] || initializeMapPicker(mapId, latId, lngId, 20.5937, 78.9629);
+        fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}`)
+            .then((response) => response.json())
+            .then((results) => {
+                if (!results.length) {
+                    return;
+                }
+
+                const latlng = L.latLng(parseFloat(results[0].lat), parseFloat(results[0].lon));
+                picker.map.setView(latlng, 15);
+                picker.marker.setLatLng(latlng);
+                updateMapCoords(latId, lngId, latlng);
+            });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        setupModalMap('addCenterModal', 'addCenterMap', 'addCenterLat', 'addCenterLng');
+
+        {% for i in data %}
+        setupModalMap('editModal{{ i.id }}', 'editMap{{ i.id }}', 'editLat{{ i.id }}', 'editLng{{ i.id }}');
+        {% endfor %}
+
+        document.querySelectorAll('[data-map-search]').forEach((button) => {
+            button.addEventListener('click', () => {
+                searchMapLocation(
+                    button.dataset.mapId,
+                    button.dataset.latId,
+                    button.dataset.lngId,
+                    button.dataset.searchId
+                );
+            });
+        });
+    });
+</script>
+{% endblock %}

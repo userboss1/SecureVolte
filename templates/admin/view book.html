@@ -1,0 +1,225 @@
+{% extends 'admin/adminindex.html' %}
+{% load static %}
+
+{% block body %}
+<style>
+    /* --- SECURE VOLT DARK GRID SYSTEM --- */
+
+    /* Global Scoping to kill any inherited white backgrounds */
+    .booking-wrapper, .table-card, .table, thead, tbody, tr, td {
+        background-color: transparent !important;
+        color: #ffffff !important;
+    }
+
+    .booking-wrapper {
+        max-width: 1240px;
+        margin: 40px auto;
+        padding: 20px;
+    }
+
+    /* Glass Morphic Table Container */
+    .table-card {
+        background: rgba(15, 23, 42, 0.8) !important; /* Deep Navy/Obsidian */
+        backdrop-filter: blur(20px);
+        border-radius: 25px;
+        border: 1px solid rgba(16, 185, 129, 0.2); /* Emerald Border */
+        overflow: hidden;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Filter Tabs - Dark Mode */
+    .filter-tabs {
+        background: rgba(2, 6, 23, 0.8);
+        border-radius: 15px;
+        padding: 6px;
+        display: inline-flex;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        gap: 5px;
+        margin-bottom: 20px;
+    }
+
+    .filter-btn {
+        padding: 8px 25px;
+        border-radius: 12px;
+        text-decoration: none !important;
+        font-weight: 800;
+        font-size: 0.75rem;
+        transition: 0.3s;
+        color: rgba(255, 255, 255, 0.4) !important;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .filter-btn.active {
+        background: var(--cyber-yellow) !important;
+        color: #020617 !important;
+        box-shadow: 0 0 15px rgba(250, 204, 21, 0.3);
+    }
+
+    /* Table Header - Emerald HUD Style */
+    .table thead {
+        background: rgba(16, 185, 129, 0.05) !important;
+        border-bottom: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .table thead th {
+        color: var(--emerald-glow) !important;
+        font-weight: 800;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        padding: 20px !important;
+        border: none !important;
+    }
+
+    /* Table Body Rows */
+    .table tbody tr {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+        transition: all 0.2s ease;
+    }
+
+    .table tbody tr:hover {
+        background: rgba(16, 185, 129, 0.08) !important; /* Subtle Emerald Glow on Hover */
+    }
+
+    .table td {
+        padding: 18px 20px !important;
+        border: none !important;
+        vertical-align: middle;
+    }
+
+    /* Identity Section */
+    .user-img {
+        width: 45px;
+        height: 45px;
+        border-radius: 10px;
+        border: 2px solid rgba(16, 185, 129, 0.3);
+        background: #000;
+    }
+
+    .user-name { font-weight: 700; color: #fff; }
+    .user-sub { color: rgba(255, 255, 255, 0.5); font-size: 0.75rem; }
+
+    /* Slot Badge */
+    .slot-badge {
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid var(--emerald-glow);
+        padding: 6px 14px;
+        border-radius: 6px;
+        font-family: 'JetBrains Mono', monospace;
+        font-weight: 800;
+        color: var(--emerald-glow) !important;
+        font-size: 0.8rem;
+    }
+
+    /* Status System */
+    .status-pill {
+        padding: 5px 12px;
+        border-radius: 6px;
+        font-size: 0.65rem;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        border-width: 1px;
+        border-style: solid;
+    }
+
+    .status-pending { background: rgba(250, 204, 21, 0.1); color: var(--cyber-yellow) !important; border-color: var(--cyber-yellow); }
+    .status-accepted { background: rgba(16, 185, 129, 0.1); color: var(--emerald-glow) !important; border-color: var(--emerald-glow); }
+    .status-rejected { background: rgba(239, 68, 68, 0.1); color: #ef4444 !important; border-color: #ef4444; }
+
+    .btn-report {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #fff !important;
+        font-size: 0.65rem;
+        font-weight: 800;
+        padding: 6px 15px;
+        border-radius: 30px;
+        transition: 0.3s;
+    }
+
+    .btn-report:hover {
+        border-color: var(--emerald-glow);
+        color: var(--emerald-glow) !important;
+        background: rgba(16, 185, 129, 0.1);
+    }
+</style>
+
+<div class="container booking-wrapper">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-900 text-white mb-0">GRID_DATA_STREAM</h2>
+            <p class="text-info small fw-bold text-uppercase mb-0" style="letter-spacing: 2px;">Global Booking Manifest</p>
+        </div>
+
+        <div class="filter-tabs">
+            <a href="?type=ev" class="filter-btn {% if filter_type == 'ev' %}active{% endif %}">EV_STATIONS</a>
+            <a href="?type=parking" class="filter-btn {% if filter_type == 'parking' %}active{% endif %}">PARKING_GRID</a>
+        </div>
+    </div>
+
+    <div class="table-card">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>USER_IDENTITY</th>
+                        <th>RESOURCE_ID</th>
+                        <th>TEMPORAL_WINDOW</th>
+                        <th>NODE_STATUS</th>
+                        <th class="text-center">ACCESS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for i in data %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="{{ i.USER.photo.url }}" class="user-img" onerror="this.src='https://ui-avatars.com/api/?name={{ i.USER.name }}&background=020617&color=10B981'">
+                                <div>
+                                    <div class="user-name">{{ i.USER.name }}</div>
+                                    <div class="user-sub">{{ i.USER.phone }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="slot-badge">
+                                {% if filter_type == 'ev' %}
+                                    <i class="fas fa-bolt me-1"></i> {{ i.SLOT.fromtime }} - {{ i.SLOT.totime }}
+                                {% else %}
+                                    <i class="fas fa-parking me-1"></i> {{ i.PARKING_SLOT.slot_name|default:"SLOT_X" }}
+                                {% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="fw-bold">{{ i.date|date:"d M Y" }}</div>
+                            <div class="user-sub">EXP: {{ i.to_date|date:"d M Y" }}</div>
+                        </td>
+                        <td>
+                            <span class="status-pill
+                                {% if i.status|lower == 'pending' %}status-pending
+                                {% elif i.status|lower == 'accepted' %}status-accepted
+                                {% else %}status-rejected{% endif %}">
+                                {{ i.status }}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <button class="btn btn-report">OPEN_LOG</button>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center py-5">
+                            <i class="fas fa-satellite-dish fa-3x mb-3 text-muted"></i>
+                            <h5 class="text-muted fw-bold">NO_DATA_PACKETS_FOUND</h5>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

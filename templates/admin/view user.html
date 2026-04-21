@@ -1,0 +1,143 @@
+{% extends 'admin/adminindex.html' %}
+{% load static %}
+
+{% block body %}
+<style>
+    /* User Card Styling */
+    .user-card {
+        background: var(--glass-bg, rgba(15, 23, 42, 0.6));
+        backdrop-filter: blur(15px);
+        border-radius: 20px;
+        border: 1px solid var(--glass-border, rgba(16, 185, 129, 0.3));
+        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        overflow: hidden;
+        height: 100%;
+        color: #ffffff;
+    }
+
+    .user-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 30px rgba(16, 185, 129, 0.2);
+        border-color: var(--emerald-glow, #10B981);
+    }
+
+    .user-photo {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 2px solid var(--emerald-glow, #10B981);
+        box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+    }
+
+    .user-info-label {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--emerald-glow, #10B981);
+        font-weight: 800;
+        margin-bottom: 4px;
+    }
+
+    .user-info-value {
+        font-size: 0.95rem;
+        color: #f1f5f9;
+        font-weight: 600;
+        word-break: break-word;
+    }
+
+    .status-dot {
+        height: 10px;
+        width: 10px;
+        background-color: var(--emerald-glow, #10B981);
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 5px;
+        box-shadow: 0 0 10px var(--emerald-glow, #10B981);
+    }
+
+    .btn-outline-custom {
+        background: transparent;
+        color: var(--cyber-yellow, #FACC15);
+        border: 1px solid var(--cyber-yellow, #FACC15);
+        border-radius: 10px;
+        transition: all 0.3s;
+    }
+
+    .btn-outline-custom:hover {
+        background: var(--cyber-yellow, #FACC15);
+        color: #000;
+        box-shadow: 0 0 15px rgba(250, 204, 21, 0.4);
+    }
+
+    .stat-badge {
+        background: rgba(16, 185, 129, 0.15);
+        color: var(--emerald-glow, #10B981);
+        border: 1px solid var(--emerald-glow, #10B981);
+        font-weight: 700;
+        letter-spacing: 1px;
+    }
+</style>
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-end mb-5 mt-4">
+        <div>
+            <h2 class="fw-bold mb-1" style="color: #ffffff; text-shadow: 0 2px 10px rgba(0,0,0,0.5);">Registered Users</h2>
+            <p class="small mb-0" style="color: #cbd5e1;">Manage the community of Secure Volt EV owners</p>
+        </div>
+        <div class="d-none d-md-block">
+            <span class="badge rounded-pill px-4 py-2 stat-badge">
+                Total Users: <strong class="ms-1 fs-6">{{ data|length }}</strong>
+            </span>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {% for i in data %}
+        <div class="col-xl-4 col-md-6">
+            <div class="user-card p-4">
+                <div class="d-flex align-items-center mb-4">
+                    {% if i.photo %}
+                        <img src="{{ i.photo.url }}" alt="{{ i.name }}" class="user-photo me-3">
+                    {% else %}
+                        <div class="user-photo me-3 d-flex align-items-center justify-content-center" style="background: rgba(16,185,129,0.1);">
+                            <i class="fas fa-user text-white-50 fa-2x"></i>
+                        </div>
+                    {% endif %}
+                    <div>
+                        <h5 class="fw-bold mb-0 text-white">{{ i.name }}</h5>
+                        <p class="small mb-0 mt-1" style="color: #94a3b8;"><i class="fas fa-map-marker-alt me-1" style="color: var(--cyber-yellow, #FACC15);"></i> {{ i.place }}</p>
+                    </div>
+                </div>
+
+                <div class="row g-3 border-top pt-3" style="border-color: var(--glass-border) !important;">
+                    <div class="col-12">
+                        <p class="user-info-label">Email Address</p>
+                        <p class="user-info-value"><i class="far fa-envelope me-2 text-white-50"></i>{{ i.email }}</p>
+                    </div>
+                    <div class="col-12">
+                        <p class="user-info-label">Phone Number</p>
+                        <p class="user-info-value"><i class="fas fa-phone-alt me-2 text-white-50"></i>{{ i.phone }}</p>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex justify-content-between align-items-center">
+                    <span class="small fw-bold" style="color: #cbd5e1;"><span class="status-dot"></span> Active User</span>
+                    <a href="mailto:{{ i.email }}" class="btn btn-sm btn-outline-custom px-3">
+                        <i class="fas fa-paper-plane"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5 mt-4">
+            <div class="d-inline-block p-5 rounded-circle mb-4" style="background: rgba(15, 23, 42, 0.6); border: 1px dashed var(--glass-border);">
+                <i class="fas fa-users-slash fa-4x" style="color: #64748b; text-shadow: 0 0 20px rgba(0,0,0,0.5);"></i>
+            </div>
+            <h4 class="fw-bold text-white">No Users Found</h4>
+            <p style="color: #94a3b8; max-width: 400px; margin: 0 auto;">No users have registered on the platform yet.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

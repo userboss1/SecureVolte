@@ -1,0 +1,112 @@
+{% extends 'station/index.html' %}
+{% load static %}
+
+{% block body %}
+<style>
+    .service-form-shell {
+        max-width: 980px;
+        margin: 24px auto;
+    }
+    .service-form-card {
+        background: rgba(17, 17, 17, 0.95);
+        border: 1px solid #1f2937;
+        border-radius: 26px;
+        overflow: hidden;
+    }
+    .side-panel {
+        background: linear-gradient(180deg, #0f1720 0%, #111827 100%);
+        color: #f8fafc;
+        padding: 38px 32px;
+    }
+    .form-panel {
+        padding: 38px 34px;
+    }
+    .field-label {
+        font-size: 0.72rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--text-gray);
+        margin-bottom: 8px;
+    }
+    .icon-circle {
+        width: 62px;
+        height: 62px;
+        border-radius: 18px;
+        background: rgba(16, 185, 129, 0.14);
+        color: var(--emerald);
+    }
+    .money-addon {
+        background: #0a0f15 !important;
+        color: #9ef3cf !important;
+    }
+</style>
+
+<div class="container service-form-shell">
+    <div class="service-form-card">
+        <div class="row g-0">
+            <div class="col-lg-4 side-panel d-none d-lg-flex flex-column justify-content-between">
+                <div>
+                    <div class="icon-circle d-flex align-items-center justify-content-center mb-4">
+                        <i class="fas fa-plus fa-lg"></i>
+                    </div>
+                    <div class="eyebrow mb-2">New Catalog Entry</div>
+                    <h4 class="fw-800 mb-3">Add Station Service</h4>
+                    <p class="small mb-0">Create a visible, clearly priced service for EV users booking through your station.</p>
+                </div>
+                <div class="pt-4 mt-4 border-top border-secondary border-opacity-10">
+                    <div class="small text-uppercase fw-bold" style="letter-spacing: 0.14em; color: #9ef3cf;">Visible to station users</div>
+                </div>
+            </div>
+
+            <div class="col-lg-8 form-panel">
+                <div class="d-flex justify-content-between align-items-center gap-3 mb-4">
+                    <div>
+                        <h3 class="section-title mb-1">Service Details</h3>
+                        <p class="small mb-0">Keep service names, pricing, and descriptions clear.</p>
+                    </div>
+                    <a href="/myapp/station_manage_repair/" class="btn btn-station-outline btn-sm px-3">Back</a>
+                </div>
+
+                <form action="/myapp/station_manage_repair_add_new_post/" method="post">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-7">
+                            <label class="field-label">Service Name</label>
+                            <input type="text" name="name" class="form-control" placeholder="Battery Health Check" required>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="field-label">Category</label>
+                            <select name="type" class="form-select" required>
+                                <option value="" disabled selected>Select Type</option>
+                                <option value="Repair">Repair</option>
+                                <option value="Maintenance">Maintenance</option>
+                                <option value="Service">Service</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="field-label">Description</label>
+                            <textarea name="details" class="form-control" rows="4" placeholder="Explain what is included in this service." required></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="field-label">Price</label>
+                            <div class="input-group">
+                                <span class="input-group-text money-addon">Rs.</span>
+                                <input type="number" name="price" class="form-control" placeholder="0" required min="0">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-3 mt-4">
+                        <button type="submit" class="btn btn-station-primary px-4 py-3">
+                            <i class="fas fa-save me-2"></i>Add Service
+                        </button>
+                        <a href="/myapp/station_manage_repair/" class="btn btn-station-outline px-4 py-3">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,205 @@
+{% extends 'admin/adminindex.html' %}
+{% load static %}
+
+{% block body %}
+<style>
+    /* Secure Volt Complaint Ticket Design */
+    .complaint-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(15px);
+        border-radius: 20px;
+        border: 1px solid var(--glass-border);
+        margin-bottom: 20px;
+        transition: all 0.3s ease;
+        overflow: hidden;
+        color: #ffffff;
+    }
+
+    .complaint-card:hover {
+        border-color: var(--emerald-glow);
+        box-shadow: 0 10px 25px rgba(16, 185, 129, 0.1);
+        transform: translateY(-3px);
+    }
+
+    .ticket-header {
+        background: rgba(2, 6, 23, 0.6);
+        padding: 15px 25px;
+        border-bottom: 1px solid var(--glass-border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .user-tag {
+        font-weight: 800;
+        color: var(--emerald-glow);
+        font-size: 0.95rem;
+        letter-spacing: 0.5px;
+    }
+
+    .date-tag {
+        font-size: 0.75rem;
+        color: #cbd5e1;
+        font-weight: 600;
+    }
+
+    .ticket-body {
+        padding: 20px 25px;
+    }
+
+    .complaint-text {
+        font-style: italic;
+        color: #f1f5f9;
+        border-left: 3px solid var(--cyber-yellow);
+        padding-left: 15px;
+        margin-bottom: 20px;
+        font-weight: 500;
+    }
+
+    .reply-box {
+        background: rgba(16, 185, 129, 0.05);
+        border-radius: 12px;
+        padding: 15px;
+        font-size: 0.9rem;
+        border: 1px dashed var(--emerald-glow);
+        color: #e2e8f0;
+    }
+
+    .form-control-dark {
+        background: rgba(15, 23, 42, 0.8);
+        border: 1px solid var(--glass-border);
+        color: #ffffff;
+        border-radius: 15px;
+    }
+
+    .form-control-dark:focus {
+        background: rgba(15, 23, 42, 0.95);
+        border-color: var(--emerald-glow);
+        color: #ffffff;
+        box-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+    }
+
+    .form-control-dark::placeholder {
+        color: #64748b;
+    }
+
+    .btn-cyber {
+        background: var(--cyber-yellow);
+        color: #000;
+        border-radius: 12px;
+        padding: 10px 25px;
+        font-weight: 800;
+        border: none;
+        transition: all 0.3s ease;
+    }
+
+    .btn-cyber:hover { 
+        background: #fff; 
+        color: #000;
+        box-shadow: 0 0 15px #fff;
+        transform: scale(1.05);
+    }
+
+    .status-badge-ticket {
+        background: rgba(250, 204, 21, 0.1);
+        color: var(--cyber-yellow);
+        border: 1px solid var(--cyber-yellow);
+        padding: 5px 12px;
+        border-radius: 50px;
+        font-size: 0.75rem;
+        font-weight: 800;
+    }
+    
+    /* Accordion Custom Styling */
+    .resolution-accordion {
+        background: rgba(15, 23, 42, 0.6);
+        border: 1px solid var(--emerald-glow);
+        border-radius: 15px;
+        margin-top: 15px;
+    }
+</style>
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-5 mt-4">
+        <div>
+            <h2 class="fw-bold mb-1" style="color: #ffffff; text-shadow: 0 2px 10px rgba(0,0,0,0.5);">Resolution Center</h2>
+            <p class="small" style="color: #cbd5e1;">Manage and respond to user issues securely</p>
+        </div>
+        <div>
+            <span class="badge rounded-pill px-3 py-2" style="background: rgba(16, 185, 129, 0.15); border: 1px solid var(--emerald-glow); color: var(--emerald-glow);">
+                <i class="fas fa-inbox me-1"></i> Active Tickets
+            </span>
+        </div>
+    </div>
+
+    <div class="row">
+        {% for i in data %}
+        <div class="col-12">
+            <div class="complaint-card">
+                <div class="ticket-header">
+                    <div class="d-flex align-items-center">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; background: rgba(16, 185, 129, 0.1); border: 1px solid var(--glass-border);">
+                            <i class="fas fa-user text-white-50"></i>
+                        </div>
+                        <span class="user-tag">{{ i.USER.name }}</span>
+                    </div>
+                    <span class="date-tag"><i class="far fa-calendar-alt me-1"></i> {{ i.date }}</span>
+                </div>
+
+                <div class="ticket-body">
+                    <p class="mb-2" style="font-size: 10px; font-weight: 800; color: var(--emerald-glow); letter-spacing: 1px;">ISSUE REPORTED</p>
+                    <div class="complaint-text">
+                        "{{ i.complaint }}"
+                    </div>
+
+                    {% if i.reply == "pending" %}
+                        <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top" style="border-color: var(--glass-border) !important;">
+                            <span class="status-badge-ticket"><i class="fas fa-clock me-1"></i> Awaiting Reply</span>
+                            <button class="btn btn-sm px-4 btn-cyber" type="button" data-bs-toggle="collapse" data-bs-target="#replyCollapse{{ i.id }}" aria-expanded="false" aria-controls="replyCollapse{{ i.id }}">
+                                RESOLVE NOW
+                            </button>
+                        </div>
+
+                        <div class="collapse" id="replyCollapse{{ i.id }}">
+                            <div class="resolution-accordion p-4 mt-3">
+                                <form method="POST" action="/myapp/ReplyComplaint/{{ i.id }}/">
+                                    {% csrf_token %}
+                                    <h6 class="fw-bold mb-3" style="color: #fff;"><i class="fas fa-reply me-2" style="color: var(--emerald-glow);"></i>Send Resolution</h6>
+                                    
+                                    <label class="form-label small fw-bold" style="color: var(--emerald-glow); letter-spacing: 1px;">YOUR RESPONSE</label>
+                                    <textarea name="reply" class="form-control form-control-dark mb-3" rows="4" placeholder="Provide a solution or update..." required></textarea>
+                                    
+                                    <div class="text-end">
+                                        <button type="button" class="btn text-white-50 px-4 me-2" style="background: rgba(255,255,255,0.05); border-radius: 12px;" data-bs-toggle="collapse" data-bs-target="#replyCollapse{{ i.id }}">Cancel</button>
+                                        <button type="submit" class="btn btn-cyber">TRANSMIT REPLY</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                    {% else %}
+                        <div class="reply-box mt-3">
+                            <p class="mb-1" style="font-size: 10px; font-weight: 800; color: var(--emerald-glow); letter-spacing: 1px;">ADMIN RESPONSE</p>
+                            <div class="fw-bold">{{ i.reply }}</div>
+                        </div>
+                        <div class="text-end mt-3">
+                            <span class="badge" style="background: rgba(16, 185, 129, 0.1); color: var(--emerald-glow); border: 1px solid var(--emerald-glow);">
+                                <i class="fas fa-check-circle me-1"></i> Resolved
+                            </span>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5 mt-5">
+            <div class="d-inline-block p-4 rounded-circle mb-4" style="background: rgba(16, 185, 129, 0.05); border: 1px solid var(--glass-border);">
+                <i class="fas fa-shield-check fa-4x" style="color: var(--emerald-glow);"></i>
+            </div>
+            <h4 class="fw-bold text-white">System Clear</h4>
+            <p style="color: #cbd5e1;">All user protocols are operating nominally. No pending complaints.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

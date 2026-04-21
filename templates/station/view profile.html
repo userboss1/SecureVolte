@@ -1,0 +1,195 @@
+{% extends 'station/index.html' %}
+{% load static %}
+
+{% block body %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+<style>
+    .profile-wrapper { max-width: 1000px; margin: 40px auto; padding: 0 20px; }
+
+    /* Profile Card Redesign */
+    .profile-card {
+        background: #111111;
+        border-radius: 24px;
+        border: 1px solid #1f1f1f;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .profile-header {
+        background: linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 100%);
+        padding: 40px;
+        text-align: center;
+        border-bottom: 1px solid #1f1f1f;
+    }
+
+    .avatar-circle {
+        width: 90px; height: 90px;
+        background: #10b981;
+        color: #000;
+        border-radius: 20px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 2.5rem; font-weight: 800;
+        margin: 0 auto 15px;
+        box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+    }
+
+    .info-label {
+        font-size: 0.65rem;
+        font-weight: 800;
+        color: #10b981;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 4px;
+    }
+
+    .info-value {
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: #ffffff;
+        margin-bottom: 20px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #1f1f1f;
+    }
+
+    /* Map Styling - Kept Bright */
+    #viewMap {
+        height: 300px;
+        width: 100%;
+        border-radius: 16px;
+        border: 2px solid #1f1f1f;
+        margin-top: 10px;
+        z-index: 1;
+    }
+
+    .proof-container {
+        background: #0a0a0a;
+        padding: 15px;
+        border-radius: 12px;
+        border: 1px solid #1f1f1f;
+        display: inline-block;
+    }
+
+    .proof-img {
+        border-radius: 8px;
+        max-height: 140px;
+        transition: 0.3s;
+    }
+
+    .proof-img:hover { opacity: 0.8; cursor: pointer; }
+
+    .btn-update {
+        background: #10b981;
+        color: #000;
+        padding: 12px 45px;
+        border-radius: 10px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: 0.3s;
+        display: inline-block;
+        border: none;
+    }
+
+    .btn-update:hover {
+        background: #059669;
+        box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+        color: #000;
+    }
+
+    .coord-pill {
+        background: #1a1a1a;
+        padding: 8px 15px;
+        border-radius: 8px;
+        border: 1px solid #1f1f1f;
+        font-family: 'Space Mono', monospace;
+        color: #94a3b8;
+        font-size: 0.8rem;
+    }
+</style>
+
+<div class="container profile-wrapper">
+    <div class="profile-card">
+        <div class="profile-header">
+            <div class="avatar-circle">{{ data.name|slice:":1" }}</div>
+            <h3 class="fw-bold text-white mb-1">{{ data.name }}</h3>
+            <p class=" small mb-0"><i class="fas fa-location-dot me-1"></i> {{ data.place }}</p>
+        </div>
+
+        <div class="p-4 p-md-5">
+            <div class="row g-5">
+                <div class="col-lg-5 border-end border-secondary border-opacity-10">
+                    <h6 class="fw-800 mb-4" style="color: #64748b; letter-spacing: 1px;">STATION IDENTITY</h6>
+
+                    <p class="info-label">Lead Administrator</p>
+                    <p class="info-value">{{ data.name }}</p>
+
+                    <p class="info-label">Communication Line</p>
+                    <p class="info-value">{{ data.phone }}</p>
+
+                    <p class="info-label">Digital Address</p>
+                    <p class="info-value">{{ data.email }}</p>
+
+                    <p class="info-label">Verification Credential</p>
+                    <div class="mt-2">
+                        {% if data.proof %}
+                            <div class="proof-container">
+                                <img src="{{ data.proof.url }}" class="proof-img" onclick="window.open(this.src)">
+                            </div>
+                        {% else %}
+                            <span class=" small">No document on file</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="col-lg-7">
+                    <h6 class="fw-800 mb-4" style="color: #64748b; letter-spacing: 1px;">GEOSPATIAL COORDINATES</h6>
+
+                    <div id="viewMap"></div>
+
+                    <div class="d-flex gap-3 mt-3">
+                        <div class="flex-fill">
+                            <p class="info-label">Latitude</p>
+                            <div class="coord-pill">{{ data.latitude }}</div>
+                        </div>
+                        <div class="flex-fill">
+                            <p class="info-label">Longitude</p>
+                            <div class="coord-pill">{{ data.longitude }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-5 pt-4 border-top border-secondary border-opacity-10">
+                <a href="/myapp/update_profile/" class="btn-update">
+                    <i class="fas fa-sliders me-2"></i>Configure Profile
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const lat = parseFloat("{{ data.latitude }}");
+        const lng = parseFloat("{{ data.longitude }}");
+
+        if (!isNaN(lat) && !isNaN(lng)) {
+            // Initialize map - Using default bright layer
+            const map = L.map('viewMap').setView([lat, lng], 15);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap'
+            }).addTo(map);
+
+            // Emerald green style icon logic could go here, using default for clarity
+            L.marker([lat, lng]).addTo(map)
+                .bindPopup("<b>{{ data.name }}</b>")
+                .openPopup();
+        } else {
+            document.getElementById('viewMap').innerHTML =
+                "<div class='d-flex align-items-center justify-content-center h-100 bg-dark  rounded-4'>Location data missing</div>";
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,215 @@
+{% extends 'station/index.html' %}
+{% load static %}
+
+{% block body %}
+<style>
+    .slot-wrapper {
+        max-width: 1120px;
+        margin: 24px auto;
+    }
+    .slot-card {
+        background: rgba(17, 17, 17, 0.95);
+        border: 1px solid #1f2937;
+        border-left: 6px solid #334155;
+        border-radius: 18px;
+        transition: 0.22s ease;
+        margin-bottom: 16px;
+    }
+    .slot-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--emerald);
+    }
+    .border-available { border-left-color: #10b981 !important; }
+    .border-occupied { border-left-color: #3b82f6 !important; }
+    .border-maintenance { border-left-color: #f59e0b !important; }
+    .time-badge {
+        background: #0a0f15;
+        color: #ffffff;
+        padding: 11px 16px;
+        border-radius: 12px;
+        font-family: 'Space Mono', monospace;
+        font-weight: 700;
+        border: 1px solid #273242;
+        display: inline-block;
+    }
+    .status-select {
+        font-weight: 700;
+    }
+    .btn-add-slot {
+        background: var(--emerald);
+        color: #04110d;
+        border-radius: 12px;
+        padding: 11px 22px;
+        font-weight: 800;
+        border: none;
+    }
+    .btn-add-slot:hover {
+        background: var(--emerald-dark);
+        color: #04110d;
+    }
+    .info-label {
+        font-size: 0.68rem;
+        font-weight: 800;
+        color: var(--text-gray);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+    }
+    .action-icon-btn {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        background: rgba(255, 255, 255, 0.02);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+    }
+    .action-icon-btn:hover {
+        border-color: var(--emerald);
+        background: rgba(16, 185, 129, 0.08);
+    }
+</style>
+
+<div class="container slot-wrapper">
+    <div class="panel-dark p-4 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <div class="eyebrow mb-2">Slot Terminal</div>
+            <h2 class="section-title mb-1">Grid Management</h2>
+            <p class="small mb-0">Define charging windows, prices, and live availability for station users.</p>
+        </div>
+        <button class="btn btn-add-slot shadow-sm" data-bs-toggle="modal" data-bs-target="#addSlotModal">
+            <i class="fas fa-plus-circle me-2"></i>Add New Slot
+        </button>
+    </div>
+
+    <div class="row">
+        {% for i in data %}
+        <div class="col-12">
+            <div class="slot-card p-4 border-top-0 border-bottom-0 border-end-0 {% if i.status == 'available' %}border-available{% elif i.status == 'occupied' %}border-occupied{% elif i.status == 'maintenance' %}border-maintenance{% endif %}">
+                <div class="row align-items-center g-3">
+                    <div class="col-md-3 text-center border-end border-secondary border-opacity-10">
+                        <div class="info-label mb-2">Power Window</div>
+                        <div class="time-badge">{{ i.fromtime }} &rarr; {{ i.totime }}</div>
+                    </div>
+
+                    <div class="col-md-3 text-center border-end border-secondary border-opacity-10">
+                        <div class="mb-2">
+                            <span class="info-label">Current Rate</span>
+                            <div class="fw-800 text-white fs-5 mt-1">Rs. {{ i.amount }}</div>
+                        </div>
+                        <div class="small">Created: {{ i.date }}</div>
+                    </div>
+
+                    <div class="col-md-3 px-4 border-end border-secondary border-opacity-10">
+                        <div class="info-label mb-2">Live Status</div>
+                        <form action="/myapp/UpdateStatus/{{ i.id }}/" method="post">
+                            {% csrf_token %}
+                            <select name="status" class="form-select status-select" onchange="this.form.submit()">
+                                <option value="available" {% if i.status == 'available' %}selected{% endif %}>Available</option>
+                                <option value="occupied" {% if i.status == 'occupied' %}selected{% endif %}>Occupied</option>
+                                <option value="maintenance" {% if i.status == 'maintenance' %}selected{% endif %}>Maintenance</option>
+                            </select>
+                        </form>
+                    </div>
+
+                    <div class="col-md-3 text-center">
+                        <button type="button" class="action-icon-btn me-2" onclick="openEditModal('{{ i.id }}', '{{ i.fromtime|time:'H:i' }}', '{{ i.totime|time:'H:i' }}', '{{ i.amount }}')">
+                            <i class="fas fa-sliders text-success"></i>
+                        </button>
+                        <a href="/myapp/station_delete_slot/{{ i.id }}/" onclick="return confirm('Delete this time slot?');" class="action-icon-btn">
+                            <i class="fas fa-trash-alt text-danger"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="panel-dark text-center p-5">
+                <i class="fas fa-bolt fa-3x mb-3 text-success opacity-50"></i>
+                <h5 class="text-white">No active power slots configured</h5>
+                <p class="small mb-0">Add the first slot to start taking bookings.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="modal fade" id="addSlotModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header px-4 py-3">
+        <h5 class="fw-800 mb-0">New Power Slot</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="post" action="/myapp/station_manage_slot_post/">
+        {% csrf_token %}
+        <div class="modal-body p-4">
+            <div class="row g-3">
+                <div class="col-6">
+                    <label class="info-label">Start Time</label>
+                    <input type="time" name="from_time" class="form-control" required>
+                </div>
+                <div class="col-6">
+                    <label class="info-label">End Time</label>
+                    <input type="time" name="to_time" class="form-control" required>
+                </div>
+                <div class="col-12">
+                    <label class="info-label">Base Rate (Rs.)</label>
+                    <input type="number" name="amount" class="form-control" placeholder="e.g. 500" required min="0">
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer px-4 py-3">
+          <button type="submit" class="btn btn-add-slot w-100">Initialize Slot</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="editSlotModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header px-4 py-3">
+        <h5 class="fw-800 mb-0">Modify Parameters</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="post" id="editSlotForm">
+        {% csrf_token %}
+        <div class="modal-body p-4">
+            <div class="row g-3">
+                <div class="col-6">
+                    <label class="info-label">From</label>
+                    <input type="time" name="from_time" id="edit_from_time" class="form-control" required>
+                </div>
+                <div class="col-6">
+                    <label class="info-label">To</label>
+                    <input type="time" name="to_time" id="edit_to_time" class="form-control" required>
+                </div>
+                <div class="col-12">
+                    <label class="info-label">Adjust Rate (Rs.)</label>
+                    <input type="number" name="amount" id="edit_amount" class="form-control" required min="0">
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer px-4 py-3">
+          <button type="submit" class="btn btn-add-slot w-100">Apply Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+    function openEditModal(id, fromtime, totime, amount) {
+        document.getElementById("editSlotForm").action = "/myapp/station_edit_slot/" + id + "/";
+        document.getElementById("edit_from_time").value = fromtime;
+        document.getElementById("edit_to_time").value = totime;
+        document.getElementById("edit_amount").value = amount;
+        const modal = new bootstrap.Modal(document.getElementById('editSlotModal'));
+        modal.show();
+    }
+</script>
+{% endblock %}

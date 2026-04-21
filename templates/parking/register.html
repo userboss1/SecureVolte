@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Volt | Partner Grid</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --obsidian: #020617;
+            --emerald-glow: #10B981;
+            --cyber-yellow: #FACC15;
+            --glass-border: rgba(16, 185, 129, 0.3);
+        }
+
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background:
+                linear-gradient(rgba(2, 6, 23, 0.7), rgba(2, 6, 23, 0.7)),
+                linear-gradient(var(--glass-border) 1px, transparent 1px),
+                linear-gradient(90deg, var(--glass-border) 1px, transparent 1px),
+                url('/static/pg.jpg');
+            background-size: cover, 50px 50px, 50px 50px, cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #FFFFFF;
+        }
+
+        .reg-card {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            margin: 40px auto;
+            max-width: 1100px;
+            position: relative;
+        }
+
+        .reg-card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 5px;
+            background: var(--emerald-glow);
+            box-shadow: 0 0 15px var(--emerald-glow);
+        }
+
+        .reg-header {
+            background: rgba(2, 6, 23, 0.5);
+            padding: 40px;
+            text-align: center;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .form-label {
+            font-weight: 800;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--emerald-glow);
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .form-control {
+            background: rgba(2, 6, 23, 0.6) !important;
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 12px 15px;
+            color: white !important;
+            transition: 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: var(--cyber-yellow);
+            box-shadow: 0 0 15px rgba(250, 204, 21, 0.2);
+        }
+
+        #map {
+            height: 380px;
+            border-radius: 20px;
+            border: 2px solid var(--emerald-glow);
+        }
+
+        .coord-display {
+            background: rgba(16, 185, 129, 0.1) !important;
+            border: 1px solid var(--emerald-glow) !important;
+            font-weight: 800;
+            color: var(--emerald-glow) !important;
+            text-align: center;
+        }
+
+        .btn-register {
+            background: var(--emerald-glow);
+            color: var(--obsidian);
+            border: none;
+            border-radius: 15px;
+            padding: 16px 50px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: 0.3s;
+        }
+
+        .btn-register:hover {
+            background: var(--cyber-yellow);
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px rgba(250, 204, 21, 0.4);
+        }
+
+        .section-divider {
+            border-bottom: 2px solid var(--glass-border);
+            margin-bottom: 25px;
+            padding-bottom: 5px;
+            color: var(--cyber-yellow);
+            font-weight: 800;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        .alert-neon {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--emerald-glow);
+            color: white;
+            border-radius: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container py-5">
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-neon alert-dismissible fade show mb-4" role="alert">
+                <i class="fas fa-bolt me-2 text-warning"></i> {{ message }}
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="reg-card">
+        <div class="reg-header">
+            <h2 class="fw-800 mb-1">PARTNER_REGISTRY</h2>
+            <p class="mb-0 opacity-75">Connect your infrastructure to the Secure Volt network</p>
+        </div>
+
+        <div class="p-4 p-lg-5">
+            <form action="/myapp/parking_register_post/" method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <div class="row g-5">
+                    <div class="col-lg-6">
+                        <h6 class="section-divider"><i class="fas fa-plug me-2"></i>NODE DETAILS</h6>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label">Parking / Business Identity</label>
+                                <input type="text" name="Name" class="form-control" placeholder="Hub Name" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Operational Sector (City)</label>
+                                <input type="text" name="Place" class="form-control" placeholder="City" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Comm_Line (Phone)</label>
+                                <input type="text" name="Phone_no" class="form-control" pattern="[0-9]{10}" placeholder="10 Digits" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Data_Link (Email)</label>
+                                <input type="email" name="Email" class="form-control" placeholder="email@volt.com" required>
+                            </div>
+                        </div>
+
+                        <h6 class="section-divider mt-5"><i class="fas fa-shield-alt me-2"></i>SECURITY AUTH</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Operator Username</label>
+                                <input type="text" name="Username" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Access Password</label>
+                                <input type="password" name="Password" class="form-control" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Legal Verification (Proof)</label>
+                                <input type="file" name="Proof" class="form-control" accept=".jpg,.jpeg,.png,.pdf" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <h6 class="section-divider"><i class="fas fa-satellite me-2"></i>GEOLOCATION_SYNC</h6>
+
+                        <div class="input-group mb-3 shadow-sm">
+                            <input type="text" id="searchBox" class="form-control" placeholder="SCAN_LOCATION...">
+                            <button type="button" class="btn btn-success px-3" onclick="searchLocation()">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+
+                        <div id="map"></div>
+
+                        <div class="row mt-3 g-2">
+                            <div class="col-6">
+                                <label class="form-label mb-1">Latitude</label>
+                                <input type="text" name="Latitude" id="lat" class="form-control coord-display" readonly required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label mb-1">Longitude</label>
+                                <input type="text" name="Longitude" id="lng" class="form-control coord-display" readonly required>
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn btn-outline-info w-100 mt-3 rounded-pill fw-800 btn-sm" onclick="useMyLocation()">
+                            <i class="fas fa-crosshairs me-2"></i> ACTIVATE GPS SYNC
+                        </button>
+                    </div>
+                </div>
+
+                <div class="text-center mt-5 pt-4 border-top border-secondary">
+                    <button type="submit" class="btn btn-register">
+                        INITIALIZE REGISTRATION REQUEST
+                    </button>
+                    <p class="mt-3 text-white-50 small">By joining, you agree to the GRID Security & Operation Protocols.</p>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    let map, marker;
+    function initMap() {
+        // Bright Voyager tiles for better usability
+        map = L.map('map').setView([20.5937, 78.9629], 5);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png').addTo(map);
+
+        marker = L.marker([20.5937, 78.9629], { draggable: true }).addTo(map);
+
+        marker.on('dragend', () => updateCoords(marker.getLatLng()));
+        map.on('click', (e) => {
+            marker.setLatLng(e.latlng);
+            updateCoords(e.latlng);
+        });
+        updateCoords({ lat: 20.5937, lng: 78.9629 });
+    }
+
+    function updateCoords(ll) {
+        document.getElementById('lat').value = ll.lat.toFixed(6);
+        document.getElementById('lng').value = ll.lng.toFixed(6);
+    }
+
+    function searchLocation() {
+        const q = document.getElementById('searchBox').value;
+        fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${q}`)
+            .then(r => r.json()).then(d => {
+                if(d.length > 0) {
+                    const l = L.latLng(d[0].lat, d[0].lon);
+                    map.setView(l, 15); marker.setLatLng(l); updateCoords(l);
+                }
+            });
+    }
+
+    function useMyLocation() {
+        navigator.geolocation.getCurrentPosition(p => {
+            const l = L.latLng(p.coords.latitude, p.coords.longitude);
+            map.setView(l, 16); marker.setLatLng(l); updateCoords(l);
+        });
+    }
+    window.onload = initMap;
+</script>
+</body>
+</html>

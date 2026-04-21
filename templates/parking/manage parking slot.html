@@ -1,0 +1,189 @@
+{% extends 'parking/parking_home.html' %}
+{% load static %}
+
+{% block body %}
+<style>
+    /* --- MANAGE SLOTS REDESIGN --- */
+    .slot-card {
+        background: #FFFFFF;
+        border-radius: 24px;
+        border: 1px solid #E2E8F0;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .slot-card:hover {
+        transform: translateY(-8px);
+        border-color: var(--primary);
+        box-shadow: 0 20px 30px rgba(99, 102, 241, 0.08);
+    }
+
+    /* Status Indicator Badge */
+    .status-tag {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        padding: 5px 12px;
+        border-radius: 50px;
+        font-size: 0.65rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .tag-available { background: #DCFCE7; color: #16A34A; }
+    .tag-booked { background: #FEE2E2; color: #EF4444; }
+
+    /* Time Badges */
+    .time-chip {
+        background: #F8FAFC;
+        color: var(--dark-panel);
+        padding: 8px 15px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        border: 1px solid #F1F5F9;
+        display: inline-block;
+    }
+
+    .divider-line {
+        height: 2px;
+        flex-grow: 1;
+        background: repeating-linear-gradient(90deg, #CBD5E1, #CBD5E1 4px, transparent 4px, transparent 8px);
+        margin: 0 15px;
+    }
+
+    /* Progress Bar */
+    .duration-bar {
+        height: 8px;
+        background: #F1F5F9;
+        border-radius: 10px;
+        margin: 20px 0;
+        overflow: hidden;
+    }
+
+    .duration-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--primary), var(--secondary));
+        border-radius: 10px;
+        width: 100%;
+    }
+
+    .action-btn-group .btn {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        transition: 0.2s;
+    }
+
+    .btn-edit { background: #EEF2FF; color: var(--primary); border: none; }
+    .btn-edit:hover { background: var(--primary); color: white; }
+
+    .btn-del { background: #FFF1F2; color: #E11D48; border: none; }
+    .btn-del:hover { background: #E11D48; color: white; }
+
+    .empty-state {
+        background: white;
+        border: 2px dashed #E2E8F0;
+        border-radius: 30px;
+        padding: 60px;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-5">
+        <div>
+            <h2 class="fw-800 mb-1" style="color: var(--dark-panel)">Parking Slots</h2>
+            <p class="text-muted mb-0">Manage and monitor your current parking availability.</p>
+        </div>
+        <a href="/myapp/parking_add_parking_slot/" class="btn btn-main mt-3 mt-md-0">
+            <i class="fas fa-plus-circle me-2"></i>Create New Slot
+        </a>
+    </div>
+
+    <div class="row g-4">
+        {% for i in val %}
+        <div class="col-md-6 col-xl-4">
+            <div class="slot-card p-4">
+                <span class="status-tag {% if i.status == 'available' %}tag-available{% else %}tag-booked{% endif %}">
+                    {{ i.status }}
+                </span>
+
+                <div class="d-flex align-items-center mb-4">
+                    <div class="icon-circle me-3" style="background: #F1F5F9; color: var(--primary); width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-800 mb-0">Space #{{ forloop.counter }}</h6>
+                        <small class="text-muted fw-bold">{{ i.date }}</small>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-muted small fw-bold mb-1" style="font-size: 0.65rem; letter-spacing: 0.5px;">START</div>
+                        <div class="time-chip">{{ i.fromtime }}</div>
+                    </div>
+
+                    <div class="divider-line"></div>
+
+                    <div class="text-end">
+                        <div class="text-muted small fw-bold mb-1" style="font-size: 0.65rem; letter-spacing: 0.5px;">END</div>
+                        <div class="time-chip">{{ i.totime }}</div>
+                    </div>
+                </div>
+
+                <div class="duration-bar">
+                    <div class="duration-fill"></div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center pt-3 mt-2 border-top">
+                    <div class="text-muted small fw-bold">
+                        <i class="fas fa-calendar-day me-1"></i> Scheduled
+                    </div>
+                    <div class="action-btn-group d-flex gap-2">
+                        <a href="/myapp/update_status/{{ i.id }}" class="btn btn-edit" title="Update Status">
+                            <i class="fas fa-sync-alt"></i>
+                        </a>
+                        <a href="/myapp/delete_parking_manage_parking_slot/{{ i.id }}"
+                           class="btn btn-del"
+                           title="Delete Slot"
+                           onclick="return confirm('Delete this parking slot?')">
+                            <i class="fas fa-trash-alt"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center">
+            <div class="empty-state">
+                <div class="mb-4">
+                    <i class="fas fa-folder-open fa-4x" style="color: #CBD5E1;"></i>
+                </div>
+                <h4 class="fw-800">No Slots Found</h4>
+                <p class="text-muted mb-4">You haven't created any parking time slots for this date yet.</p>
+                <a href="/myapp/parking_add_parking_slot/" class="btn btn-main">
+                    Add Your First Slot
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    // Logic to visually distinguish booked slots
+    document.querySelectorAll('.slot-card').forEach(card => {
+        if (card.querySelector('.tag-booked')) {
+            card.style.opacity = '0.85';
+            card.querySelector('.duration-fill').style.background = '#CBD5E1';
+        }
+    });
+</script>
+
+{% endblock %}

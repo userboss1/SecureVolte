@@ -1,0 +1,156 @@
+{% extends 'admin/adminindex.html' %}
+{% load static %}
+
+{% block body %}
+<style>
+    /* Analytics Header */
+    .stats-banner {
+        background: var(--bressayDark);
+        border-radius: 25px;
+        padding: 30px;
+        color: white;
+        margin-bottom: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .avg-circle {
+        width: 100px;
+        height: 100px;
+        border: 4px solid var(--bressayBrown);
+        border-radius: 50%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255,255,255,0.1);
+    }
+
+    /* Feedback Cards */
+    .feedback-card {
+        background: white;
+        border-radius: 20px;
+        border: 1px solid var(--bressayMuted);
+        padding: 25px;
+        transition: 0.3s;
+        height: 100%;
+    }
+
+    .feedback-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(176, 146, 106, 0.1);
+    }
+
+    .star-active { color: #FFC107; }
+    .star-inactive { color: #E1D7C6; }
+
+    .user-initial {
+        width: 40px;
+        height: 40px;
+        background: var(--skyBlueBg);
+        color: var(--bressayBrown);
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+    }
+
+    .quote-icon {
+        color: var(--skyBlueBg);
+        font-size: 1.5rem;
+        margin-bottom: -10px;
+    }
+</style>
+
+<div class="container py-4">
+    <div class="stats-banner shadow-lg">
+        <div>
+            <h2 class="fw-800 mb-1">User Satisfaction</h2>
+            <p class="mb-0 opacity-75">Live feedback from the Secure Volt community</p>
+        </div>
+        <div class="d-flex align-items-center">
+            <div class="text-end me-4 d-none d-md-block">
+                <h5 class="mb-0 fw-bold">Average Rating</h5>
+                <div id="star-summary-display"></div>
+            </div>
+            <div class="avg-circle">
+                <h2 class="mb-0 fw-800" id="avg-rating-val">0.0</h2>
+                <small class="fw-bold" style="font-size: 10px;">OUT OF 5</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {% for i in data %}
+        <div class="col-md-6 col-lg-4">
+            <div class="feedback-card d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div class="d-flex align-items-center">
+                        <div class="user-initial me-2">
+                            {{ i.USER.name|slice:":1" }}
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-0">{{ i.USER.name }}</h6>
+                            <small class="text-muted">{{ i.date }}</small>
+                        </div>
+                    </div>
+                    <div class="rating-stars" data-value="{{ i.rating }}">
+                        </div>
+                </div>
+
+                <div class="flex-grow-1">
+                    <i class="fas fa-quote-left quote-icon"></i>
+                    <p class="text-muted small" style="line-height: 1.6; min-height: 60px;">
+                        {{ i.feedback }}
+                    </p>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <h4 class="text-muted">No feedback received yet.</h4>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const starContainers = document.querySelectorAll('.rating-stars');
+        let totalRating = 0;
+        let count = 0;
+
+        // 1. Render individual stars and collect totals
+        starContainers.forEach(container => {
+            const rating = parseFloat(container.getAttribute('data-value'));
+            totalRating += rating;
+            count++;
+
+            let starsHtml = '';
+            for (let i = 1; i <= 5; i++) {
+                if (i <= Math.round(rating)) {
+                    starsHtml += '<i class="fas fa-star star-active me-1" style="font-size:12px;"></i>';
+                } else {
+                    starsHtml += '<i class="fas fa-star star-inactive me-1" style="font-size:12px;"></i>';
+                }
+            }
+            container.innerHTML = starsHtml;
+        });
+
+        // 2. Calculate and Display Average
+        if (count > 0) {
+            const avg = (totalRating / count).toFixed(1);
+            document.getElementById('avg-rating-val').innerText = avg;
+
+            // Render stars for the summary banner
+            let summaryStars = '';
+            for (let i = 1; i <= 5; i++) {
+                summaryStars += `<i class="fas fa-star ${i <= Math.round(avg) ? 'text-warning' : 'text-secondary'} me-1"></i>`;
+            }
+            document.getElementById('star-summary-display').innerHTML = summaryStars;
+        }
+    });
+</script>
+{% endblock %}

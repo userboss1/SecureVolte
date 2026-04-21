@@ -1,0 +1,192 @@
+{% extends 'Relay station/index.html' %}
+{% load static %}
+
+{% block body %}
+<style>
+    /* --- NOTIFICATION CENTER REDESIGN --- */
+    .notif-wrapper { max-width: 800px; margin: 40px auto; padding: 0 20px; }
+
+    /* Glass Compose Section */
+    .compose-card {
+        background: #111111;
+        border-radius: 20px;
+        border: 1px solid #1f1f1f;
+        padding: 30px;
+        margin-bottom: 40px;
+        transition: 0.3s;
+    }
+
+    .compose-card:focus-within {
+        border-color: #10b981;
+        box-shadow: 0 0 20px rgba(16, 185, 129, 0.1);
+    }
+
+    .form-label {
+        font-size: 0.7rem;
+        font-weight: 800;
+        color: #10b981;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        margin-bottom: 12px;
+        display: block;
+    }
+
+    .broadcast-input {
+        background: #0a0a0a !important;
+        border: 1px solid #1f1f1f !important;
+        color: white !important;
+        border-radius: 12px;
+        padding: 15px;
+        font-size: 0.95rem;
+        transition: 0.3s;
+    }
+
+    .broadcast-input:focus {
+        border-color: #10b981 !important;
+        box-shadow: none;
+    }
+
+    .btn-broadcast {
+        background: #10b981;
+        color: #000;
+        border: none;
+        border-radius: 10px;
+        padding: 12px 28px;
+        font-weight: 700;
+        font-size: 0.85rem;
+        transition: 0.3s;
+    }
+
+    .btn-broadcast:hover {
+        background: #059669;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+    }
+
+    /* Notification Feed */
+    .feed-title {
+        color: white;
+        font-weight: 700;
+        font-size: 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 25px;
+        padding-left: 5px;
+    }
+
+    .notif-item {
+        background: #111111;
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 15px;
+        border: 1px solid #1f1f1f;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: 0.3s;
+    }
+
+    .notif-item:hover {
+        border-color: #333;
+        transform: translateX(5px);
+    }
+
+    .notif-content { flex-grow: 1; padding-right: 20px; }
+
+    .notif-text {
+        color: #e2e8f0;
+        font-size: 0.95rem;
+        font-weight: 500;
+        margin-bottom: 6px;
+        line-height: 1.5;
+    }
+
+    .notif-date {
+        font-size: 0.75rem;
+        color: #64748b;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .btn-delete-notif {
+        color: #475569;
+        background: rgba(239, 68, 68, 0.1);
+        border: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: 0.2s;
+    }
+
+    .btn-delete-notif:hover {
+        color: #fff;
+        background: #ef4444;
+    }
+
+    .empty-state {
+        padding: 60px;
+        background: #111111;
+        border: 1px dashed #333;
+        border-radius: 20px;
+        text-align: center;
+    }
+
+</style>
+
+<div class="container notif-wrapper">
+
+    <div class="compose-card">
+        <h4 class="fw-800 mb-4" style="color: #fff; font-size: 1.25rem;">
+            <i class="fas fa-satellite-dish me-2 text-success" style="color: #10b981 !important;"></i>Broadcast System
+        </h4>
+        <form action="/myapp/ManageNotifications/" method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label">Notification Message</label>
+                <textarea name="notification" class="form-control broadcast-input" rows="3"
+                    placeholder="Enter update for station users..." required></textarea>
+            </div>
+            <div class="text-end">
+                <button type="submit" class="btn btn-broadcast">
+                    <i class="fas fa-paper-plane me-2"></i>SEND UPDATE
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="feed-section">
+        <h5 class="feed-title">
+            <i class="fas fa-clock-rotate-left" style="color: #10b981;"></i>
+            Recent Notifications
+        </h5>
+
+        {% for i in data %}
+        <div class="notif-item">
+            <div class="notif-content">
+                <div class="notif-text">{{ i.notification }}</div>
+                <div class="notif-date">
+                    <i class="far fa-calendar-alt"></i> {{ i.date|date:"M d, Y" }}
+                </div>
+            </div>
+            <a href="/myapp/DeleteNotification/{{ i.id }}/"
+               class="btn-delete-notif"
+               onclick="return confirm('Archive this message?')">
+                <i class="fas fa-trash-can"></i>
+            </a>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+            <i class="fas fa-comment-slash fa-3x mb-3 opacity-25" style="color: #10b981;"></i>
+            <p class=" fw-bold">No active broadcasts in history.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}

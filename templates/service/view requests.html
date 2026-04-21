@@ -1,0 +1,79 @@
+{% extends 'service/index.html' %}
+
+{% block body %}
+<style>
+    .request-card {
+        background: rgba(17, 26, 23, 0.92);
+        border: 1px solid #22312d;
+        border-radius: 20px;
+        margin-bottom: 18px;
+        overflow: hidden;
+    }
+    .status-chip {
+        border-radius: 999px;
+        padding: 6px 12px;
+        font-weight: 700;
+        font-size: 0.8rem;
+    }
+</style>
+
+<div class="panel-card p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between gap-3 align-items-center">
+        <div>
+            <h3 class="fw-bold mb-1">Service Requests / Bookings</h3>
+            <p class="text-light opacity-75 mb-0">
+                {% if current_service %}
+                Requests for {{ current_service.name }}
+                {% else %}
+                All requests from Service_request_table
+                {% endif %}
+            </p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="/myapp/servicecenter_view_service_request/" class="btn btn-outline-light">All Requests</a>
+            <a href="/myapp/servicecenter_manage_repair/" class="btn btn-warning fw-bold">Back to Services</a>
+        </div>
+    </div>
+</div>
+
+{% for i in data %}
+<div class="request-card">
+    <div class="row g-0 align-items-center">
+        <div class="col-md-3 p-4 border-end border-secondary">
+            <div class="small text-uppercase opacity-50">Customer</div>
+            <div class="fw-bold">{{ i.USER.name }}</div>
+            <div class="text-light opacity-75 small">{{ i.USER.email }}</div>
+            <div class="text-light opacity-75 small">{{ i.date }}</div>
+        </div>
+        <div class="col-md-4 p-4 border-end border-secondary">
+            <div class="small text-uppercase opacity-50">Service</div>
+            <div class="fw-bold">{{ i.SERVICE_NAME.name }}</div>
+            <div class="badge text-bg-warning mt-2">{{ i.SERVICE_NAME.type }}</div>
+            <p class="text-light opacity-75 mt-2 mb-0">{{ i.SERVICE_NAME.details }}</p>
+        </div>
+        <div class="col-md-2 p-4 border-end border-secondary">
+            <div class="small text-uppercase opacity-50">Price</div>
+            <div class="fw-bold fs-5">Rs. {{ i.SERVICE_NAME.price }}</div>
+        </div>
+        <div class="col-md-3 p-4">
+            {% if i.status == 'pending' %}
+            <div class="d-grid gap-2">
+                <a href="/myapp/AcceptServiceCenterRequest/{{ i.id }}/" class="btn btn-success">Approve</a>
+                <a href="/myapp/RejectServiceCenterRequest/{{ i.id }}/" class="btn btn-outline-danger">Reject</a>
+            </div>
+
+            {% else %}
+            <span class="status-chip {% if i.status == 'approved' %}bg-success {% elif i.status == 'paid' %}bg-success-outline{% else %}bg-danger{% endif %}">
+                {{ i.status|upper }}
+            </span>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% empty %}
+<div class="panel-card text-center p-5">
+    <h4 class="fw-bold">No requests found</h4>
+    <p class="text-light opacity-75 mb-0">Bookings will appear here after users request a service.</p>
+</div>
+{% endfor %}
+{% endblock %}

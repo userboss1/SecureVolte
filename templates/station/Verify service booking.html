@@ -1,0 +1,170 @@
+{% extends 'station/index.html' %}
+{% load static %}
+
+{% block body %}
+<style>
+    .job-card {
+        background: rgba(17, 17, 17, 0.95);
+        border-radius: 18px;
+        border: 1px solid #1f2937;
+        overflow: hidden;
+        transition: 0.22s ease;
+        margin-bottom: 16px;
+        color: #ffffff;
+    }
+    .job-card:hover {
+        border-color: var(--emerald);
+        transform: translateY(-2px);
+    }
+    .user-pill {
+        background: rgba(16, 185, 129, 0.1);
+        color: #9ef3cf;
+        padding: 7px 15px;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 0.85rem;
+        border: 1px solid rgba(16, 185, 129, 0.18);
+    }
+    .service-badge {
+        font-size: 0.7rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: #0a0f15;
+        color: #e2e8f0;
+        border: 1px solid #253041;
+    }
+    .price-text {
+        color: var(--emerald);
+        font-weight: 800;
+        font-size: 1.2rem;
+    }
+    .info-label {
+        font-size: 0.7rem;
+        font-weight: 800;
+        color: var(--text-gray);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-bottom: 5px;
+    }
+    .border-end-dark {
+        border-right: 1px solid rgba(148, 163, 184, 0.1) !important;
+    }
+    .btn-action {
+        border-radius: 10px;
+        padding: 10px;
+        font-weight: 700;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        width: 100%;
+    }
+    .btn-approve {
+        background: var(--emerald);
+        color: #04110d;
+        border: none;
+    }
+    .btn-approve:hover {
+        background: var(--emerald-dark);
+        color: #04110d;
+    }
+    .btn-decline {
+        background: transparent;
+        color: #ef4444;
+        border: 1px solid #ef4444;
+    }
+    .btn-decline:hover {
+        background: #ef4444;
+        color: #fff;
+    }
+    .status-final {
+        padding: 12px;
+        border-radius: 12px;
+        font-weight: 800;
+        font-size: 0.8rem;
+        letter-spacing: 0.08em;
+        border: 1px solid transparent;
+    }
+    .status-accepted {
+        background: rgba(16, 185, 129, 0.1);
+        color: #9ef3cf;
+        border-color: rgba(16, 185, 129, 0.26);
+    }
+    .status-rejected {
+        background: rgba(239, 68, 68, 0.1);
+        color: #fca5a5;
+        border-color: rgba(239, 68, 68, 0.26);
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="panel-dark p-4 mb-3">
+        <div class="eyebrow mb-2">Maintenance Queue</div>
+        <h2 class="section-title mb-1">Service Requests</h2>
+        <p class="small mb-0">Review and manage maintenance jobs assigned to your station.</p>
+    </div>
+
+    <div class="row">
+        {% for i in data %}
+        <div class="col-12">
+            <div class="job-card">
+                <div class="row align-items-center g-0">
+                    <div class="col-md-3 p-4 border-end-dark text-center">
+                        <div class="info-label">Customer</div>
+                        <div class="user-pill d-inline-block mb-3">{{ i.USER.name }}</div>
+                        <div class="d-flex flex-column align-items-center text-start px-2">
+                            <span class="small"><i class="fas fa-phone-alt me-2 text-white-50"></i>{{ i.USER.phone }}</span>
+                            <span class="small mt-1"><i class="fas fa-map-marker-alt me-2 text-white-50"></i>{{ i.USER.place }}</span>
+                            <span class="small mt-2 pt-2 border-top border-secondary border-opacity-10 w-100 text-center"><i class="far fa-calendar-alt me-1"></i>{{ i.date }}</span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-5 p-4 border-end-dark">
+                        <div class="d-flex align-items-center mb-3">
+                            <span class="service-badge me-3">{{ i.SERVICE_NAME.type }}</span>
+                            <h5 class="fw-bold mb-0 text-white">{{ i.SERVICE_NAME.name }}</h5>
+                        </div>
+                        <p class="small mb-0" style="color:#cbd5e1; line-height:1.6;">{{ i.SERVICE_NAME.details }}</p>
+                    </div>
+
+                    <div class="col-md-2 p-4 border-end-dark text-center d-flex flex-column justify-content-center">
+                        <div class="info-label">Estimated Fee</div>
+                        <div class="price-text">Rs. {{ i.SERVICE_NAME.price }}</div>
+                    </div>
+
+                    <div class="col-md-2 p-4 d-flex align-items-center justify-content-center" style="background: rgba(0,0,0,0.16);">
+                        {% if i.status == 'pending' %}
+                        <div class="d-grid gap-3 w-100">
+                            <a href="/myapp/AcceptServiceRequest/{{ i.id }}/" class="btn btn-action btn-approve">
+                                <i class="fas fa-check me-2"></i>Accept
+                            </a>
+                            <a href="/myapp/RejectServiceRequest/{{ i.id }}/" class="btn btn-action btn-decline">
+                                <i class="fas fa-times me-2"></i>Decline
+                            </a>
+                        </div>
+                        {% else %}
+                        <div class="status-final text-center w-100 {% if i.status == 'accepted' %}status-accepted{% else %}status-rejected{% endif %}">
+                            <i class="fas {% if i.status == 'accepted' %}fa-check-circle{% else %}fa-times-circle{% endif %} me-1"></i>
+                            {{ i.status|upper }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="panel-dark text-center py-5 mt-4">
+                <div class="d-inline-block p-4 rounded-circle mb-4" style="background: rgba(16, 185, 129, 0.05); border: 1px dashed #233041;">
+                    <i class="fas fa-tools fa-3x text-success opacity-75"></i>
+                </div>
+                <h5 class="text-white fw-bold">No Active Requests</h5>
+                <p class="small mb-0">There are currently no pending service requests for this station.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}

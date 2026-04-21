@@ -1,0 +1,33 @@
+{% extends 'service/index.html' %}
+
+{% block body %}
+<div class="hero-card mb-4">
+    <span class="status-chip mb-3">SERVICE CENTER ONLINE</span>
+    <h2 class="fw-bold mb-3">Service Center Dashboard</h2>
+    <p class="text-light opacity-75 mb-0">Manage your maintenance services and review incoming booking requests from one place.</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <a href="/myapp/servicecenter_manage_repair/" class="action-tile">
+            <div class="fs-3 mb-3 text-warning"><i class="fas fa-screwdriver-wrench"></i></div>
+            <h4 class="fw-bold">Manage Services</h4>
+            <p class="mb-0 text-light opacity-75">Add, edit, delete, and organize the services offered by your center.</p>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a href="/myapp/servicecenter_view_service_request/" class="action-tile">
+            <div class="fs-3 mb-3 text-warning"><i class="fas fa-clipboard-check"></i></div>
+            <h4 class="fw-bold">View Requests</h4>
+            <p class="mb-0 text-light opacity-75">Review user bookings stored in `Service_request_table` and update their status.</p>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a href="/myapp/servicecenter_view_feedback/" class="action-tile">
+            <div class="fs-3 mb-3 text-warning"><i class="fas fa-star-half-stroke"></i></div>
+            <h4 class="fw-bold">View Feedback</h4>
+            <p class="mb-0 text-light opacity-75">See user ratings and feedback for each service your center has added.</p>
+        </a>
+    </div>
+</div>
+{% endblock %}

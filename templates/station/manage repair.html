@@ -1,0 +1,125 @@
+{% extends 'station/index.html' %}
+{% load static %}
+
+{% block body %}
+<style>
+    .service-container {
+        max-width: 1120px;
+        margin: 24px auto;
+    }
+    .action-header,
+    .service-strip {
+        background: rgba(17, 17, 17, 0.94);
+        border: 1px solid #1f2937;
+        border-radius: 20px;
+    }
+    .action-header {
+        padding: 24px 26px;
+        margin-bottom: 18px;
+    }
+    .service-strip {
+        margin-bottom: 14px;
+        overflow: hidden;
+        transition: 0.22s ease;
+    }
+    .service-strip:hover {
+        border-color: var(--emerald);
+        transform: translateY(-2px);
+    }
+    .service-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 14px;
+        background: rgba(16, 185, 129, 0.12);
+        color: var(--emerald);
+    }
+    .service-type-badge {
+        background: rgba(16, 185, 129, 0.1);
+        color: #9ef3cf;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 0.72rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+    }
+    .price-tag {
+        font-family: 'Space Mono', monospace;
+        color: #f8fafc;
+        font-weight: 800;
+        font-size: 1.15rem;
+    }
+    .meta-label {
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--text-gray);
+        font-weight: 800;
+    }
+</style>
+
+<div class="container service-container">
+    <div class="action-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <div class="eyebrow mb-2">Station Services</div>
+            <h3 class="section-title mb-1">Maintenance Catalog</h3>
+            <p class="small mb-0">Add, update, and review the services your charging station provides.</p>
+        </div>
+        <a href="/myapp/station_manage_repair_add_new/" class="btn btn-station-primary px-4 py-3">
+            <i class="fas fa-plus-circle me-2"></i>Create Service
+        </a>
+    </div>
+
+    <div class="row">
+        {% for i in data %}
+        <div class="col-12">
+            <div class="service-strip">
+                <div class="row align-items-center g-0">
+                    <div class="col-md-3 p-4 border-end border-secondary border-opacity-10">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="service-icon d-flex align-items-center justify-content-center flex-shrink-0">
+                                <i class="fas fa-screwdriver-wrench"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-1 text-white">{{ i.name }}</h6>
+                                <span class="service-type-badge">{{ i.type }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-5 p-4 border-end border-secondary border-opacity-10">
+                        <div class="meta-label mb-2">Service Details</div>
+                        <p class="small mb-0" style="line-height: 1.55;">{{ i.details }}</p>
+                    </div>
+
+                    <div class="col-md-2 p-4 border-end border-secondary border-opacity-10 text-center">
+                        <div class="meta-label mb-2">Service Fee</div>
+                        <div class="price-tag">Rs. {{ i.price }}</div>
+                    </div>
+
+                    <div class="col-md-2 p-4">
+                        <div class="d-grid gap-2">
+                            <a href="/myapp/station_manage_repair_edit/{{ i.id }}/" class="btn btn-station-outline btn-sm">
+                                <i class="fas fa-edit me-2"></i>Edit
+                            </a>
+                            <a href="/myapp/delete_station_manage_repair/{{ i.id }}/" onclick="return confirm('Delete this service?');" class="btn btn-outline-danger btn-sm">
+                                <i class="fas fa-trash me-2"></i>Delete
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="panel-dark text-center p-5">
+                <i class="fas fa-clipboard-list fa-3x mb-3 text-success opacity-50"></i>
+                <h4 class="fw-bold text-white">No Services Listed</h4>
+                <p class="small mb-0">Start by adding your first maintenance or repair service.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}

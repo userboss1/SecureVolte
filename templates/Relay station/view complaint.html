@@ -1,0 +1,133 @@
+{% extends 'Relay station/index.html' %}
+{% load static %}
+
+{% block body %}
+<style>
+    .complaint-wrapper { max-width: 1000px; margin: 40px auto; }
+
+    .ticket-card {
+        background: #fff;
+        border-radius: 20px;
+        border: 1px solid rgba(176, 146, 106, 0.2);
+        margin-bottom: 20px;
+        overflow: hidden;
+        transition: 0.3s;
+    }
+
+    .ticket-card:hover { border-color: #B0926A; transform: translateY(-3px); }
+
+    .ticket-header {
+        background: #fdfbf8;
+        padding: 15px 25px;
+        border-bottom: 1px solid #f1f5f9;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .user-pill {
+        background: #E0F2FE;
+        color: #0369a1;
+        padding: 5px 15px;
+        border-radius: 50px;
+        font-weight: 800;
+        font-size: 0.8rem;
+    }
+
+    .complaint-text { padding: 25px; color: #433422; font-size: 1rem; line-height: 1.6; }
+
+    .reply-box {
+        background: #f8fafc;
+        padding: 15px 25px;
+        border-top: 1px solid #f1f5f9;
+        font-style: italic;
+        color: #64748b;
+    }
+
+    .btn-reply {
+        background: #B0926A;
+        color: white;
+        border-radius: 10px;
+        padding: 8px 20px;
+        font-weight: 700;
+        border: none;
+    }
+
+    /* Modal Customization */
+    .modal-content { border-radius: 25px; border: none; }
+    .modal-header { background: #433422; color: white; border-radius: 25px 25px 0 0; }
+</style>
+
+<div class="container complaint-wrapper">
+    <div class="mb-4">
+        <h2 class="fw-800" style="color: #433422;">Station Complaints</h2>
+        <p class="text-muted">Manage user feedback and resolve issues efficiently.</p>
+    </div>
+
+    {% for i in data %}
+    <div class="ticket-card shadow-sm">
+        <div class="ticket-header">
+            <div>
+                <span class="user-pill"><i class="fas fa-user me-2"></i>{{ i.USER.name }}</span>
+                <small class="text-muted ms-3"><i class="fas fa-calendar-alt me-1"></i> {{ i.date }}</small>
+            </div>
+            {% if i.reply == "pending" %}
+                <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">Awaiting Reply</span>
+            {% else %}
+                <span class="badge bg-success px-3 py-2 rounded-pill">Resolved</span>
+            {% endif %}
+        </div>
+
+        <div class="complaint-text">
+            <i class="fas fa-quote-left me-2 opacity-25"></i>{{ i.complaint }}
+        </div>
+
+        {% if i.reply == "pending" %}
+        <div class="p-3 text-end bg-light">
+            <button class="btn btn-reply" data-bs-toggle="modal" data-bs-target="#replyModal{{ i.id }}">
+                <i class="fas fa-reply me-2"></i>Send Reply
+            </button>
+        </div>
+        {% else %}
+        <div class="reply-box">
+            <i class="fas fa-comment-dots me-2"></i><strong>Station Reply:</strong> {{ i.reply }}
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="modal fade" id="replyModal{{ i.id }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Reply to {{ i.USER.name }}</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form action="/myapp/reply_complaint_relay/{{ i.id }}/" method="post">
+                    {% csrf_token %}
+                    <div class="modal-body p-4">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-muted small">User's Complaint</label>
+                            <div class="p-3 bg-light rounded-3 small italic">{{ i.complaint }}</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-muted small">Your Response</label>
+                            <textarea name="reply" class="form-control rounded-4" rows="4" placeholder="Type your resolution here..." required></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 p-4">
+                        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-reply px-5 rounded-pill">Post Reply</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="text-center py-5">
+        <i class="fas fa-clipboard-check fa-4x mb-3 text-muted opacity-25"></i>
+        <h5 class="text-muted">No complaints filed for your station.</h5>
+    </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

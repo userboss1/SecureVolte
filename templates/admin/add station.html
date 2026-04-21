@@ -1,0 +1,247 @@
+{% extends 'admin/adminindex.html' %}
+{% load static %}
+
+{% block body %}
+<style>
+    /* --- SECURE VOLT FORM DESIGN --- */
+    .compact-card {
+        background: rgba(15, 23, 42, 0.9);
+        backdrop-filter: blur(20px);
+        border-radius: 30px;
+        border: 1px solid var(--glass-border);
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+        overflow: hidden;
+        margin-top: 20px;
+        position: relative;
+    }
+
+    .compact-card::after {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 4px;
+        background: var(--cyber-yellow);
+        box-shadow: 0 0 15px var(--cyber-yellow);
+    }
+
+    .compact-header {
+        background: rgba(2, 6, 23, 0.5);
+        color: #FFFFFF;
+        padding: 25px 35px;
+        border-bottom: 1px solid var(--glass-border);
+    }
+
+    .form-label {
+        color: var(--emerald-glow);
+        font-weight: 800;
+        font-size: 0.75rem;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+    }
+
+    .form-control, .form-select {
+        background: rgba(2, 6, 23, 0.6) !important;
+        border: 1px solid var(--glass-border);
+        border-radius: 12px;
+        padding: 12px 15px;
+        color: white !important;
+        font-size: 0.95rem;
+        transition: all 0.3s;
+    }
+
+    .form-control:focus {
+        border-color: var(--cyber-yellow);
+        box-shadow: 0 0 15px rgba(250, 204, 21, 0.2);
+    }
+
+    /* Map HUD Styling - Brightened */
+    #map {
+        height: 350px;
+        border-radius: 20px;
+        border: 2px solid var(--emerald-glow);
+    }
+
+    .coord-input {
+        background: rgba(16, 185, 129, 0.15) !important;
+        border: 1px solid var(--emerald-glow) !important;
+        color: var(--emerald-glow) !important;
+        font-weight: 800;
+        text-align: center;
+    }
+
+    .btn-save {
+        background: var(--emerald-glow);
+        color: var(--obsidian);
+        border: none;
+        border-radius: 12px;
+        padding: 12px 40px;
+        font-weight: 800;
+    }
+
+    .btn-save:hover {
+        background: var(--cyber-yellow);
+        transform: scale(1.02);
+    }
+
+    /* Django Message Alert */
+    .alert-neon {
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid var(--emerald-glow);
+        color: white;
+        border-radius: 12px;
+        font-weight: 600;
+    }
+</style>
+
+<div class="container-fluid px-lg-5">
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-neon alert-dismissible fade show mt-3" role="alert">
+                <i class="fas fa-info-circle me-2"></i> {{ message }}
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="compact-card">
+        <div class="compact-header d-flex align-items-center justify-content-between">
+            <h4 class="mb-0 fw-800"><i class="fas fa-plus-circle me-2 text-warning"></i> INITIALIZE_STATION</h4>
+            <span class="badge" style="border: 1px solid var(--emerald-glow); color: var(--emerald-glow);">NODE_ENTRY</span>
+        </div>
+
+        <div class="p-4">
+            <form action="/myapp/add_station_post/" method="post" enctype="multipart/form-data" id="stationForm">
+                {% csrf_token %}
+                <div class="row g-4">
+                    <div class="col-xl-7">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Station Name</label>
+                                <input type="text" name="Name" class="form-control" placeholder="Hub Name" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Place / City</label>
+                                <input type="text" name="Place" class="form-control" placeholder="Location" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Phone No</label>
+                                <input type="tel" name="Phone_no" id="phone" class="form-control" placeholder="10 Digits" required>
+                                <div id="phoneError" class="text-danger small mt-1 d-none">Invalid 10-digit number</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Email</label>
+                                <input type="email" name="Email" class="form-control" placeholder="node@volt.com" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Hub Type</label>
+                                <select name="type" class="form-select">
+                                    <option value="station">Main Station</option>
+                                    <option value="relay station">Relay Station</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Username</label>
+                                <input type="text" name="Username" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Access Password</label>
+                                <input type="password" name="Password" id="password" class="form-control" required>
+                                <div id="passError" class="text-danger small mt-1 d-none">Min 6 characters required</div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Registration Proof (PDF/IMG)</label>
+                                <input type="file" name="Proof" class="form-control" accept="image/*,.pdf" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-5">
+                        <label class="form-label d-block">Select Map Coordinates</label>
+                        <div class="input-group mb-2 shadow-sm">
+                            <input type="text" id="searchBox" class="form-control form-control-sm" placeholder="Search Location...">
+                            <button type="button" class="btn btn-sm btn-success" onclick="searchLocation()"><i class="fas fa-search"></i></button>
+                        </div>
+                        <div id="map"></div>
+                        <div class="row mt-2 g-2">
+                            <div class="col-6">
+                                <input type="text" name="Latitude" id="lat" class="form-control coord-input" placeholder="LAT" readonly required>
+                            </div>
+                            <div class="col-6">
+                                <input type="text" name="Longitude" id="lng" class="form-control coord-input" placeholder="LNG" readonly required>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-top border-secondary d-flex justify-content-end gap-2">
+                    <a href="/myapp/admin_managestation/" class="btn btn-outline-danger px-4 rounded-pill">Cancel</a>
+                    <button type="submit" class="btn btn-save px-5">INITIALIZE HUB</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    let map, marker;
+    function initMap() {
+        // Using Voyager tiles: Clear, bright, and modern
+        map = L.map('map').setView([20.5937, 78.9629], 5);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png').addTo(map);
+        marker = L.marker([20.5937, 78.9629], { draggable: true }).addTo(map);
+
+        marker.on('dragend', (e) => updateCoords(marker.getLatLng()));
+        map.on('click', (e) => {
+            marker.setLatLng(e.latlng);
+            updateCoords(e.latlng);
+        });
+        updateCoords({ lat: 20.5937, lng: 78.9629 });
+    }
+
+    function updateCoords(ll) {
+        document.getElementById('lat').value = ll.lat.toFixed(6);
+        document.getElementById('lng').value = ll.lng.toFixed(6);
+    }
+
+    function searchLocation() {
+        const q = document.getElementById('searchBox').value;
+        fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${q}`)
+            .then(r => r.json()).then(d => {
+                if(d.length > 0) {
+                    const l = L.latLng(d[0].lat, d[0].lon);
+                    map.setView(l, 14); marker.setLatLng(l); updateCoords(l);
+                }
+            });
+    }
+
+    // JS Form Validation
+    document.getElementById('stationForm').onsubmit = function(e) {
+        let valid = true;
+        const phone = document.getElementById('phone').value;
+        const pass = document.getElementById('password').value;
+
+        if(!/^\d{10}$/.test(phone)) {
+            document.getElementById('phoneError').classList.remove('d-none');
+            valid = false;
+        } else {
+            document.getElementById('phoneError').classList.add('d-none');
+        }
+
+        if(pass.length < 6) {
+            document.getElementById('passError').classList.remove('d-none');
+            valid = false;
+        } else {
+            document.getElementById('passError').classList.add('d-none');
+        }
+
+        if(!valid) e.preventDefault();
+    };
+
+    window.onload = initMap;
+</script>
+{% endblock %}

@@ -1,0 +1,227 @@
+{% extends 'station/index.html' %}
+{% load static %}
+
+{% block body %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+<style>
+    .update-wrapper { max-width: 1000px; margin: 40px auto; padding: 0 20px; }
+
+    /* Dark Card Style */
+    .update-card {
+        background: #111111;
+        border-radius: 24px;
+        border: 1px solid #1f1f1f;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .update-header {
+        background: linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 100%);
+        padding: 30px 40px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid #1f1f1f;
+    }
+
+    .form-label {
+        font-size: 0.7rem;
+        font-weight: 800;
+        color: #10b981;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+        display: block;
+        letter-spacing: 1px;
+    }
+
+    /* Input Styling with Placeholder Fix */
+    .form-control {
+        background: #0a0a0a !important;
+        border: 1px solid #333 !important;
+        color: #fff !important;
+        border-radius: 10px;
+        padding: 12px;
+        font-weight: 600;
+    }
+
+    .form-control::placeholder {
+        color: #64748b !important;
+        opacity: 1;
+    }
+
+    .form-control:focus {
+        border-color: #10b981;
+        box-shadow: none;
+    }
+
+    /* Map Styling - Kept Bright */
+    #map {
+        height: 350px;
+        width: 100%;
+        border-radius: 16px;
+        border: 1px solid #1f1f1f;
+    }
+
+    .btn-save {
+        background: #10b981;
+        color: #000;
+        padding: 15px;
+        border-radius: 12px;
+        font-weight: 800;
+        border: none;
+        transition: 0.3s;
+        width: 100%;
+    }
+
+    .btn-save:hover {
+        background: #059669;
+        transform: translateY(-2px);
+    }
+
+    .current-proof-box {
+        background: #0a0a0a;
+        padding: 10px;
+        border-radius: 10px;
+        border: 1px solid #1f1f1f;
+        margin-top: 10px;
+        display: inline-block;
+    }
+
+    .current-proof-img {
+        max-height: 80px;
+        border-radius: 6px;
+    }
+</style>
+
+<div class="container update-wrapper">
+    <div class="update-card">
+        <div class="update-header">
+            <div>
+                <h4 class="fw-bold text-white mb-0">Update Station Profile</h4>
+                <p class="small mb-0 ">Change your details and map location</p>
+            </div>
+            <i class="fas fa-edit text-success opacity-50 fa-2x"></i>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" action="/myapp/update_profile_post/">
+            {% csrf_token %}
+            <div class="p-4 p-md-5">
+                <div class="row g-5">
+
+                    <div class="col-lg-5 border-end border-secondary border-opacity-10">
+                        <h6 class="fw-800 mb-4 text-white">General Info</h6>
+
+                        <div class="mb-3">
+                            <label class="form-label">Station Name</label>
+                            <input value="{{ data.name }}" type="text" name="name" class="form-control" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Phone Number</label>
+                            <input value="{{ data.phone }}" type="text" name="phone" class="form-control" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Email Address</label>
+                            <input value="{{ data.email }}" type="email" name="email" class="form-control" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">City / Place</label>
+                            <input value="{{ data.place }}" type="text" name="place" class="form-control" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Verification Proof</label>
+                            <input type="file" name="proof" class="form-control">
+                            {% if data.proof %}
+                                <div class="current-proof-box">
+                                    <img src="{{ data.proof.url }}" class="current-proof-img">
+                                </div>
+                                <p class="small  mt-1">Current document uploaded</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="col-lg-7">
+                        <h6 class="fw-800 mb-4 text-white">Station Location</h6>
+
+                        <div class="input-group mb-3">
+                            <input type="text" id="searchBox" class="form-control" placeholder="Search for your location...">
+                            <button type="button" class="btn btn-dark border border-secondary" onclick="searchLoc()">
+                                <i class="fas fa-search text-success"></i>
+                            </button>
+                        </div>
+
+                        <div id="map"></div>
+                        <p class="small  mt-2"><i class="fas fa-mouse-pointer me-1"></i> Drag the marker to pin your exact location.</p>
+
+                        <div class="row mt-3">
+                            <div class="col-6">
+                                <label class="form-label">Latitude</label>
+                                <input value="{{ data.latitude }}" type="text" name="latitude" id="lat" class="form-control opacity-75" readonly>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Longitude</label>
+                                <input value="{{ data.longitude }}" type="text" name="longitude" id="lng" class="form-control opacity-75" readonly>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-5">
+                    <button class="btn-save" type="submit">SAVE CHANGES</button>
+                    <a href="/myapp/station_view_profile/" class="d-block mt-3  small text-decoration-none">Back to Profile</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    let map, marker;
+
+    function initMap() {
+        const startLat = parseFloat("{{ data.latitude }}") || 20.5937;
+        const startLng = parseFloat("{{ data.longitude }}") || 78.9629;
+
+        map = L.map('map').setView([startLat, startLng], 15);
+
+        // Keep map bright (standard OSM tiles)
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+        marker = L.marker([startLat, startLng], { draggable: true }).addTo(map);
+
+        marker.on('dragend', function() {
+            let pos = marker.getLatLng();
+            document.getElementById('lat').value = pos.lat.toFixed(6);
+            document.getElementById('lng').value = pos.lng.toFixed(6);
+        });
+
+        map.on('click', function(e) {
+            marker.setLatLng(e.latlng);
+            document.getElementById('lat').value = e.latlng.lat.toFixed(6);
+            document.getElementById('lng').value = e.latlng.lng.toFixed(6);
+        });
+    }
+
+    function searchLoc() {
+        const q = document.getElementById('searchBox').value;
+        fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${q}`)
+            .then(r => r.json())
+            .then(d => {
+                if (d.length > 0) {
+                    const loc = L.latLng(d[0].lat, d[0].lon);
+                    map.setView(loc, 15);
+                    marker.setLatLng(loc);
+                    document.getElementById('lat').value = loc.lat;
+                    document.getElementById('lng').value = loc.lng;
+                }
+            });
+    }
+
+    window.onload = initMap;
+</script>
+{% endblock %}
