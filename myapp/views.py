@@ -154,7 +154,7 @@ def admin_new(request):
 
 
 def admin_managestation(request):
-    ob=Station_table.objects.all
+    ob=Station_table.objects.all()
     return render(request,'admin/managestation.html',{'data':ob})
 def admin_send_reply(request):
     return render(request,'admin/send reply.html')
@@ -663,13 +663,13 @@ def station_view_service_request(request):
     ob=Service_request_table.objects.filter(SERVICE__STATION__LOGIN__id=request.user.id)
     return render(request,'station/Verify service booking.html', {'data':ob})
 
-def AcceptServiceRequest(reqquest,id):
+def AcceptServiceRequest(request,id):
     ob=Service_request_table.objects.get(id=id)
     ob.status='approved'
     ob.save()
     return redirect("/myapp/station_view_service_request/")
 
-def RejectServiceRequest(reqquest,id):
+def RejectServiceRequest(request,id):
     ob=Service_request_table.objects.get(id=id)
     ob.status='rejected'
     ob.save()
